@@ -89,6 +89,7 @@ function handleInner_(raw) {
     var user = null;
     if (!route.pub) {
       user = requireUser_(body.token);
+      migrateOnce_();   // 新版本需要的資料修正（只會執行一次）
       if (route.admin && !isAdmin_(user)) throw appError_('此功能僅限管理者使用', 'FORBIDDEN');
     }
     var payload = body.payload && typeof body.payload === 'object' ? body.payload : {};

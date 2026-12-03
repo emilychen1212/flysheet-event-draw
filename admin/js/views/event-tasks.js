@@ -3,7 +3,7 @@
  * 列出客戶訂購的資料庫 → 從範本複製成活動任務（預覽小卡片）→ 點卡片開視窗編輯說明、連結、驗證方式、PIN、必做
  */
 import { cachedApi } from '../../../assets/js/api.js';
-import { $, esc, ICON, toast, toastErr, modal } from '../ui.js';
+import { $, esc, ICON, toast, toastErr, modal, confirmBox } from '../ui.js';
 import { VERIFY, loadQuests, productCatalog, questDbName, questPreviewUrl } from './templates.js';
 
 const key = (n) => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -150,7 +150,11 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
         } }
       ]
     });
-    if (r === 'del') { tasks.splice(i, 1); draw(); markDirty(); return; }
+    if (r === 'del') {
+      if (!(await confirmBox(`確定要移除任務卡「${t.title}」嗎？按「儲存變更」後才會真正移除，報表也不會再顯示這張任務卡的統計。`, { title: '移除任務卡', ok: '移除', danger: true }))) return editTask(i);
+      tasks.splice(i, 1); draw(); markDirty(); toast('已移除，記得按「儲存變更」');
+      return;
+    }
     if (!r || typeof r !== 'object') return;
     Object.assign(t, r);
     draw(); markDirty();
@@ -161,7 +165,8 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
     const box = $('#taskAdd', root);
     if (!box) return;
     const owned = cdbs.map((c) => c.dbName);
-    const cat = productCatalog(tpls, quests, owned);
+    // 產品一律以範本庫為準（有任務卡範本或答題挑戰的才列出）；客戶有訂購的排前面、標「已訂購」
+    const cat = productCatalog(tpls, quests, owned).filter((x) => x.templates.length || x.quests.length);
     const ownedKeys = new Set(owned.map(key));
     if (product && !cat.some((g) => g.key === product)) product = '';
     const g = cat.find((x) => x.key === product);

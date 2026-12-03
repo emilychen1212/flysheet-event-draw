@@ -442,7 +442,7 @@ console.log('\n[從範本庫加入活動]');
   const a1 = ok('events.addTask', { eventId: id, task: { templateId: up.templateId, dbName: 'UpToDate', title: up.title, verifyMethod: 'staff_pin', pin: '1111' } }, amy.token);
   const g1 = ok('events.get', { eventId: id }, amy.token).event;
   check('加入選做任務卡：自動打開體驗任務、選做至少 1', a1.turnedOn && g1.taskMode === 'cards' && g1.taskMinOptional === 1 && g1.tasks.length === 1, g1);
-  ok('events.addTask', { eventId: id, task: { dbName: 'Sanford（熱病）', title: 'Sanford 臨床檢索挑戰', verifyMethod: 'quest', questId: 'sanford-clinical-2026', pin: '123456', required: true } }, amy.token);
+  ok('events.addTask', { eventId: id, task: { dbName: 'Sanford Guide', title: 'Sanford 臨床檢索挑戰', verifyMethod: 'quest', questId: 'sanford-clinical-2026', pin: '123456', required: true } }, amy.token);
   const g2 = ok('events.get', { eventId: id }, amy.token).event;
   check('加入答題挑戰：原本的任務卡與 PIN 都保留', g2.tasks.length === 2 && g2.tasks[0].hasPin && g2.tasks[1].questId === 'sanford-clinical-2026' && g2.tasks[1].required);
   const r1 = ok('public.register', { eventCode: 'ADD1', name: '加', email: 'add@example.com', organization: '清大', identity: '學生', privacyConsent: true });
@@ -455,7 +455,17 @@ console.log('\n[從範本庫加入活動]');
   check('不是先登記再抽的活動不能加', !call('events.addTask', { eventId: none.event.eventId, task: { dbName: 'X', title: 'x', verifyMethod: 'self_check' } }, amy.token).ok);
 }
 
-console.log('\n[停用帳號]');
+console.log('\n[產品改名與身分]');
+{
+  g.PropertiesService.getScriptProperties().setProperty('MIGRATION', '');
+  const ev = ok('events.save', { event: baseEvent('MIG1', c1.clientId, { regMode: 'before', taskMode: 'cards', taskMinOptional: 1 }), prizes: [{ name: '筆', quantity: 5 }],
+    tasks: [{ dbName: 'Sanford（熱病）', title: '舊名稱', verifyMethod: 'self_check' }] }, amy.token);
+  g.PropertiesService.getScriptProperties().setProperty('MIGRATION', '');
+  const got = ok('events.get', { eventId: ev.event.eventId }, amy.token);
+  check('舊產品名稱自動改成 Sanford Guide', got.event.tasks[0].dbName === 'Sanford Guide', got.event.tasks[0].dbName);
+  check('可以登記「藥師」身分', ok('public.register', { eventCode: 'EBM27', name: '藥', email: 'pharm@example.com', organization: '雙和', identity: '藥師', privacyConsent: true }).participantId);
+}
+
 ok('users.save', { userId: ben.user.userId, role: 'sales', status: 'disabled' }, A);
 check('停用後原本的登入立即失效', call('events.list', {}, ben.token).code === 'AUTH');
 check('停用後不能再登入', call('auth.login', { idToken: 'dev:ben@example.com' }).code === 'DISABLED');

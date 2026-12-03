@@ -6,7 +6,7 @@ export const FIELD_LABELS = {
   email: 'Email',
   phone: '手機',
   organization: '服務單位／就讀學校、科系',
-  identity: '身分（醫師／護理師／老師／學生／館員／其他）'
+  identity: '身分（醫師／護理師／藥師／老師／學生／館員／其他）'
 };
 const STATES = [['required', '顯示且必填'], ['optional', '顯示選填'], ['hidden', '隱藏']];
 const Q_TYPES = [['text', '簡答'], ['single', '單選'], ['multi', '複選']];

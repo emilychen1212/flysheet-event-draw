@@ -84,7 +84,7 @@ if (process.env.SEED !== '0') {
       clientDisplayName: '北醫雙和醫院 × 飛資得', startAt: '2026-11-01T09:00', endAt: '2026-12-31T17:00', status: 'active', gameType: 'wheel',
       drawMode: 'self', regMode: 'before', dailyLimit: 1, taskMode: 'cards', taskMinOptional: 0 },
       prizes: [{ label: '頭獎', name: '保溫杯', quantity: 5, isSpecial: true }, { name: '帆布袋', quantity: 30 }, { name: '再接再厲', quantity: 20, isLose: true }],
-      tasks: [{ dbName: 'Sanford（熱病）', title: 'Sanford 臨床檢索挑戰', description: '用 Sanford Guide 查出答案，完成 3 題就能抽獎！', dbIntro: 'Sanford Guide Collection',
+      tasks: [{ dbName: 'Sanford Guide', title: 'Sanford 臨床檢索挑戰', description: '用 Sanford Guide 查出答案，完成 3 題就能抽獎！', dbIntro: 'Sanford Guide Collection',
         verifyMethod: 'quest', questId: 'sanford-clinical-2026', pin: '2468', required: true }] }, sales);
   }
   // PM 帳號，並指派為 EBM27 的協作人員

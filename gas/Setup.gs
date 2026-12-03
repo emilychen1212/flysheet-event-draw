@@ -4,7 +4,7 @@
  * 只會補上缺少的工作表、欄位、管理者帳號與預設設定。
  */
 
-var IDENTITIES = ['醫師', '護理師', '老師', '學生', '館員', '其他'];
+var IDENTITIES = ['醫師', '護理師', '藥師', '老師', '學生', '館員', '其他'];
 var CLIENT_TYPES = ['醫學院', '醫院', '護校', '其他'];
 
 var DEFAULT_REG_FIELDS = {
@@ -71,4 +71,34 @@ function setup() {
   SpreadsheetApp.flush();
   Logger.log('✅ 初始化完成！管理者：' + email);
   return true;
+}
+
+/* ---------- 資料修正（後台第一次被呼叫時自動執行一次） ---------- */
+
+// 產品改名：舊名稱 → 新名稱（範本、客戶訂購的資料庫、活動任務卡、參加者選的資料庫一起改）
+var PRODUCT_RENAMES = [['Sanford（熱病）', 'Sanford Guide']];
+var MIGRATION_VERSION = '2026-12-03-sanford';
+
+function migrateOnce_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('MIGRATION') === MIGRATION_VERSION) return;
+  withLock_(function () {
+    if (props.getProperty('MIGRATION') === MIGRATION_VERSION) return;
+    renameProducts_(PRODUCT_RENAMES);
+    props.setProperty('MIGRATION', MIGRATION_VERSION);
+  });
+}
+
+function renameProducts_(pairs) {
+  var map = {};
+  pairs.forEach(function (p) { map[dbKey_(p[0])] = p[1]; });
+  var to = function (n) { return map[dbKey_(n)] || null; };
+  ['TaskTemplates', 'ClientDatabases', 'EventTasks'].forEach(function (name) {
+    all_(name).slice().forEach(function (r) { if (to(r.dbName)) update_(name, r[ID_FIELD[name]], { dbName: to(r.dbName) }); });
+  });
+  all_('Participants').slice().forEach(function (x) {
+    if (!(x.selectedDbs || []).some(to)) return;
+    update_('Participants', x.participantId, { selectedDbs: x.selectedDbs.map(function (d) { return to(d) || d; }) });
+  });
+  all_('Events').forEach(function (ev) { cacheRemove_('pub_' + ev.eventCode); });
 }
