@@ -51,7 +51,7 @@
 參加者從任務卡按「開始挑戰」進入獨立的挑戰頁 `/quest/`，選身分、到資料庫查答案作答，完成後由工作人員在參加者手機輸入 PIN 確認，回到活動頁任務就自動完成、可以抽獎（每日次數照活動設定）。
 
 - **題庫**放在 repo 的 `quests/` 資料夾：每個挑戰一個 JSON（例：`quests/sanford-clinical-2026.json`），並登記在 `quests/index.json`，後台的題庫下拉選單讀的就是這份清單。之後新增 JoVE、UpToDate 等挑戰，照同樣格式加檔案、推上 GitHub 即可，不用重新部署 Apps Script。
-- 題庫內容：`cases`（案例卡）、`roles`（身分、各身分的題號、`matchIdentity` 對應登記表的身分用來預選）、`questions`（題目、四個選項、`hint` 檢索提示、`explain` 解說、`answer`）、`staffCheck`（給工作人員看的檢查提醒）、`masterRule`（挑戰達人門檻）。`answer` 是 base64(`題號:選項`)，例如 `K1:c` → `SzE6Yw==`，只是避免一眼看到答案。
+- 題庫內容：`cases`（案例卡）、`roles`（身分、各身分的題號、`matchIdentity` 對應登記表的身分用來預選）、`questions`（題目、四個選項、`hint` 檢索提示、`explain` 解說、`answer`）、`staffCheck`（給工作人員看的檢查提醒）、`masterRule`（挑戰達人門檻）。不分身分的題庫把 `roles` 留空、填 `draw.count`（每局從題庫隨機抽幾題），例如 `healthlibrary-figure-match-2026`（Health Library 圖鑑配對碰：看圖找書，題目有 `image` 圖片（放在 `quests/assets/`）、`caption` 圖說、`link`／`linkText` 查答案用的原圖連結）。`answer` 是 base64(`題號:選項`)，例如 `K1:c` → `SzE6Yw==`，只是避免一眼看到答案。
 - 規則：答錯不顯示正確答案，會自動打開檢索提示請對方再查；全部答對才算完成。**只要完成＋工作人員 PIN 確認就能抽獎**。🏆 挑戰達人＝第一次就答對的題數達到 `masterRule`（Sanford 是 2 題，可用提示、不限時間），只是徽章，給現場加碼用。
 - 作答進度存在手機（localStorage），切去 Sanford 查資料再回來不會消失。同一位參加者、同一任務只有一筆作答紀錄；工作人員 PIN 同一 Email 5 分鐘內錯 5 次會鎖 5 分鐘。
 - 設定方式：活動編輯頁「體驗任務」→「加入任務卡」點產品 →「🧩 答題挑戰」的題庫按鈕 → 設定工作人員 PIN（4～6 位數）→ 儲存；或在「體驗任務範本庫」按「加入活動…」。

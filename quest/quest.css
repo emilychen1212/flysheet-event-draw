@@ -83,3 +83,12 @@
 .p-head .brand-logo .name { white-space: nowrap; }
 @media (max-width: 400px) { .p-head .client { font-size: 12px; } }
 .q-pin::placeholder { font: 500 16px var(--font-sans); letter-spacing: .12em; }
+
+/* 圖片題（例：Health Library 看圖找書） */
+.q-fig { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--gray-200); background: var(--gray-50); }
+.q-fig img { display: block; width: 100%; height: auto; max-height: 46vh; object-fit: contain; background: #fff; }
+.q-fig figcaption, .q-cap { margin: 0; padding: 9px 12px; font-size: 14px; line-height: 1.5; color: var(--gray-700); font-style: italic; }
+.q-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 10px 16px; border-radius: 99px; background: var(--navy-50);
+  border: 1.5px solid var(--navy-100); color: var(--navy-800); font-weight: 700; font-size: 14.5px; text-decoration: none; }
+.q-link:active { transform: scale(.97); }
+.q-rules { margin: 0; padding-left: 20px; line-height: 1.8; font-size: 14.5px; color: var(--gray-700); }

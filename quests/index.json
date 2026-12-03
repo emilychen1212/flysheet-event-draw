@@ -6,5 +6,13 @@
     "resource": "Sanford Guide Collection",
     "dbName": "Sanford（熱病）",
     "createdAt": "2026-12-03"
+  },
+  {
+    "questId": "healthlibrary-figure-match-2026",
+    "title": "Health Library 圖鑑配對碰",
+    "subtitle": "看圖找書！到 Health Library 查出圖片出自哪本書，完成 3 題就能抽獎！",
+    "resource": "Health Library",
+    "dbName": "Health Library",
+    "createdAt": "2026-12-03"
   }
 ]

@@ -17,8 +17,8 @@ async function questBanks(list) {
     .then((res) => (res.ok ? res.json() : null)).then((j) => { if (j) out[id] = j; }).catch(() => null)));
   return out;
 }
-const roleName = (bank, id) => ((bank && bank.roles || []).find((x) => x.id === id) || {}).name || id;
-const qText = (bank, id) => ((bank && bank.questions || []).find((x) => x.id === id) || {}).text || '';
+const roleName = (bank, id) => ((bank && bank.roles || []).find((x) => x.id === id) || {}).name || (id === 'general' ? '參加者（不分身分）' : id);
+const qText = (bank, id) => { const q = (bank && bank.questions || []).find((x) => x.id === id) || {}; return q.caption ? `${q.text || ''}（${q.caption}）` : (q.text || ''); };
 const plain = (v) => String(v || '').replace(/\*\*?/g, '');
 
 function questSectionHtml(quests, banks) {

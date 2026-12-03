@@ -448,6 +448,10 @@ console.log('\n[從範本庫加入活動]');
   const r1 = ok('public.register', { eventCode: 'ADD1', name: '加', email: 'add@example.com', organization: '清大', identity: '學生', privacyConsent: true });
   check('原本任務卡的 PIN 仍可核銷', ok('public.completeTask', { eventCode: 'ADD1', pt: r1.pt, eventTaskId: g2.tasks[0].eventTaskId, pin: '1111' }).progress.completed.length === 1);
   const none = ok('events.save', { event: baseEvent('ADD2', c1.clientId, { regMode: 'none' }), prizes: [{ name: '筆', quantity: 5 }] }, amy.token);
+  const g3 = ok('events.addTask', { eventId: id, task: { dbName: 'Health Library', title: 'Health Library 圖鑑配對碰', verifyMethod: 'quest', questId: 'healthlibrary-figure-match-2026', pin: '8888', required: false } }, amy.token);
+  const hl = ok('events.get', { eventId: id }, amy.token).event.tasks.find((t) => t.questId === 'healthlibrary-figure-match-2026');
+  const hs = ok('public.questSubmit', { eventCode: 'ADD1', pt: r1.pt, eventTaskId: hl.eventTaskId, role: 'general', answers: { F03: { correct: true, firstTry: true }, F11: { correct: true, wrong: 1 }, F20: { correct: true, firstTry: true } }, durationSec: 40 });
+  check('不分身分的題庫（隨機抽題）可以送出', hs.role === 'general' && Object.keys(hs.answers).length === 3 && g3.taskCount === 3);
   check('不是先登記再抽的活動不能加', !call('events.addTask', { eventId: none.event.eventId, task: { dbName: 'X', title: 'x', verifyMethod: 'self_check' } }, amy.token).ok);
 }
 

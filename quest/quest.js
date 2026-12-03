@@ -5,6 +5,8 @@
  * 流程：選身分 → 一次一題（案例卡、檢索提示、答錯再查）→ 完成頁（完成碼）→ 工作人員輸入 PIN 確認
  *      → 回活動頁，任務自動顯示已完成、可以抽獎。
  * 題庫：quests/{questId}.json；答案是 base64(題號:選項)，只是避免一眼看到。
+ *   兩種出題方式：roles（依身分出固定題目）或 draw.count（沒有身分，每局從題庫隨機抽幾題）
+ *   題目可加 image（圖片，路徑相對 quests/）、caption（圖說）、link／linkText（查答案用的連結）
  * 作答進度存在 localStorage，切去 Sanford 查資料再回來不會消失。
  */
 import { api } from '../assets/js/api.js';
@@ -101,10 +103,18 @@ function startTimer() {
 function stopTimer(hide) { clearInterval(S.timer); if (hide && $('#timer')) $('#timer').hidden = true; }
 
 /* ---------- 題庫 ---------- */
-const roleOf = (id) => S.quest.roles.find((r) => r.id === id);
+const GENERAL = 'general';   // 沒有身分分組的題庫
+const hasRoles = () => (S.quest.roles || []).length > 0;
+const roleOf = (id) => (S.quest.roles || []).find((r) => r.id === id) || (id === GENERAL && !hasRoles() ? { id: GENERAL, name: '參加者', questions: [] } : null);
 const caseOf = (id) => (S.quest.cases || []).find((c) => c.id === id);
 const qOf = (id) => S.quest.questions.find((q) => q.id === id);
-const questionsOf = (role) => (roleOf(role) ? roleOf(role).questions : []).map(qOf).filter(Boolean);
+const questionsOf = (role) => ((S.p && S.p.qids) || (roleOf(role) ? roleOf(role).questions : [])).map(qOf).filter(Boolean);
+/** 隨機抽題（洗牌後取前 n 題） */
+function drawIds(n) {
+  const ids = S.quest.questions.map((q) => q.id);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return ids.slice(0, Math.max(1, Math.min(ids.length, n || 3)));
+}
 function answerOf(q) {
   try { const s = atob(q.answer); return s.slice(s.indexOf(':') + 1); } catch (e) { return ''; }
 }
@@ -113,6 +123,7 @@ const masterNeed = () => (S.quest.masterRule && S.quest.masterRule.firstTryCorre
 /* ---------- 步驟 1：選身分 ---------- */
 function chooseRole() {
   stopTimer(true);
+  if (!hasRoles()) return intro();
   const identity = (S.info && S.info.reg && S.info.reg.identity) || '';
   const pre = (S.quest.roles.find((r) => (r.matchIdentity || []).includes(identity)) || {}).id || '';
   let picked = pre;
@@ -139,6 +150,24 @@ function chooseRole() {
   };
 }
 
+/** 沒有身分分組：說明＋開始按鈕（按下才開始計時、抽題） */
+function intro() {
+  const email = S.info && S.info.reg && S.info.reg.email;
+  const n = (S.quest.draw && S.quest.draw.count) || 3;
+  stage().innerHTML = `<div class="panel q-panel">
+    <div><h2>挑戰說明</h2><p class="lead" style="margin:0">隨機 ${n} 題，請打開 ${esc(S.quest.resource || '資料庫')} 查答案</p></div>
+    ${email ? `<div class="q-who">登記 Email：<b>${esc(email)}</b></div>` : ''}
+    <ul class="q-rules"><li>每題點「🔍」連結到 ${esc(S.quest.resource || '資料庫')} 查證</li><li>答錯沒關係，照著提示再查一次</li><li>全部答對後，請工作人員確認就能抽獎</li></ul>
+    <button class="p-btn" id="go">開始挑戰</button>
+  </div>`;
+  $('#go').onclick = () => {
+    sfx.click();
+    S.p = { pt: S.pt, role: GENERAL, qids: drawIds(n), startedAt: Date.now(), idx: 0, answers: {} };
+    save();
+    question();
+  };
+}
+
 /* ---------- 步驟 2：一次一題 ---------- */
 function question() {
   const list = questionsOf(S.p.role);
@@ -152,10 +181,12 @@ function question() {
   const n = S.p.idx + 1;
   const isLast = n === list.length;
   stage().innerHTML = `<div class="panel q-panel">
-    <div class="q-prog"><span>第 ${n}／${list.length} 題</span><span class="bar"><i style="width:${Math.round(((S.p.idx + (a.correct ? 1 : 0)) / list.length) * 100)}%"></i></span><span>${esc(roleOf(S.p.role).name)}</span></div>
+    <div class="q-prog"><span>第 ${n}／${list.length} 題</span><span class="bar"><i style="width:${Math.round(((S.p.idx + (a.correct ? 1 : 0)) / list.length) * 100)}%"></i></span><span>${hasRoles() ? esc(roleOf(S.p.role).name) : ''}</span></div>
     ${c ? `<details class="q-case" ${S.p.caseClosed && S.p.caseClosed[c.id] ? '' : 'open'} data-case="${esc(c.id)}"><summary>📋 ${esc(c.title)}</summary>
       <ul>${(c.lines || []).map((l) => `<li>${md(l)}</li>`).join('')}</ul></details>` : ''}
     <p class="q-q"><span class="no">Q${n}</span>${md(q.text)}</p>
+    ${q.image ? `<figure class="q-fig"><img src="../quests/${esc(q.image)}" alt="${esc(q.caption || '題目圖片')}" loading="eager">${q.caption ? `<figcaption>${md(q.caption)}</figcaption>` : ''}</figure>` : q.caption ? `<p class="q-cap">${md(q.caption)}</p>` : ''}
+    ${q.link ? `<a class="q-link" href="${esc(q.link)}" target="_blank" rel="noopener" data-link>🔍 ${esc(q.linkText || '前往查看')} ↗</a>` : ''}
     <div class="q-opts">${q.options.map((o) => {
       const cls = a.correct ? (o.id === right ? 'right' : 'dim') : (a.tried || []).includes(o.id) ? 'wrong' : '';
       return `<button type="button" class="q-opt ${cls}" data-o="${esc(o.id)}" ${a.correct || (a.tried || []).includes(o.id) ? 'disabled' : ''}><span class="k">${esc(o.id)}</span><span>${md(o.text)}</span></button>`;
@@ -230,7 +261,7 @@ async function finish() {
     const keys = Object.keys(answers);
     sfx.win();
     return done({
-      role: S.p.role, durationSec: S.p.durationSec, completionCode: 'PREVIEW', verified: false,
+      role: S.p.role, answers, durationSec: S.p.durationSec, completionCode: 'PREVIEW', verified: false,
       isMaster: keys.filter((k) => answers[k].firstTry).length >= masterNeed()
     });
   }
@@ -259,7 +290,7 @@ function done(sub) {
     <h2>挑戰完成！</h2>
     <div class="q-code-lbl" style="margin-top:12px">完成碼</div>
     <div class="q-code">${esc(sub.completionCode)}</div>
-    <div class="q-meta"><div>身分<b>${esc(role ? role.name : sub.role)}</b></div><div>完成時間<b>${fmt(sub.durationSec)}</b></div></div>
+    <div class="q-meta">${hasRoles() ? `<div>身分<b>${esc(role ? role.name : sub.role)}</b></div>` : `<div>完成題數<b>${Object.keys(sub.answers || {}).length || '—'} 題</b></div>`}<div>完成時間<b>${fmt(sub.durationSec)}</b></div></div>
     ${sub.isMaster ? '<div class="q-badge">🏆 挑戰達人</div>' : ''}
     <div class="q-show">📱 請出示此畫面給活動人員</div>
     <form class="q-staff" id="staff" novalidate autocomplete="off">

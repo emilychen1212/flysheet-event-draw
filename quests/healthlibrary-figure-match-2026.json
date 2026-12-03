@@ -1,0 +1,520 @@
+{
+  "questId": "healthlibrary-figure-match-2026",
+  "title": "Health Library 圖鑑配對碰",
+  "subtitle": "看圖找書！到 Health Library 查出圖片出自哪本書，完成 3 題就能抽獎！",
+  "resource": "Health Library",
+  "resourceUrl": "",
+  "staffCheck": "請確認參與者已登入 Health Library（圖書館遠端認證）",
+  "createdAt": "2026-12-03",
+  "_note": "answer 是 base64(題號:選項id)；draw.count＝每局從題庫隨機抽幾題（沒有身分分組）；masterRule＝第一次就答對的題數至少幾題算挑戰達人（不影響抽獎）",
+  "masterRule": {
+    "firstTryCorrectAtLeast": 2
+  },
+  "draw": {
+    "count": 3
+  },
+  "cases": [],
+  "roles": [],
+  "questions": [
+    {
+      "id": "F01",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Brachial plexus and subclavian vessels in lateral cervical region",
+      "image": "assets/healthlibrary/fig01.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=255685046&bookid=3243&resultClick=1#264883819",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grant's Dissector 18e"
+        },
+        {
+          "id": "b",
+          "text": "Moore's Essential Clinical Anatomy 7e"
+        },
+        {
+          "id": "c",
+          "text": "Lippincott Williams & Wilkins Atlas of Anatomy 1e"
+        }
+      ],
+      "answer": "RjAxOmI=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Moore's Essential Clinical Anatomy 7e。💡 點開圖片右上角，可直接「匯出到 PPT」，做報告超方便。"
+    },
+    {
+      "id": "F02",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Triple coronary artery bypass",
+      "image": "assets/healthlibrary/fig02.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=255685699&bookid=3243&resultClick=1#agur7-agur-7-agur-ch004-bfig016",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moore's Essential Clinical Anatomy 7e"
+        },
+        {
+          "id": "b",
+          "text": "Grant's Atlas of Anatomy 16e"
+        },
+        {
+          "id": "c",
+          "text": "Moore's Clinically Oriented Anatomy 10e"
+        }
+      ],
+      "answer": "RjAyOmE=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Moore's Essential Clinical Anatomy 7e。💡 書中章節旁有教學影片，可邊看邊讀。"
+    },
+    {
+      "id": "F03",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Medial Aspect of Knee",
+      "image": "assets/healthlibrary/fig03.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=258094310&bookid=3319&resultClick=1#258094420",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moore's Essential Clinical Anatomy 7e"
+        },
+        {
+          "id": "b",
+          "text": "Grant's Atlas of Anatomy 16e"
+        },
+        {
+          "id": "c",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        }
+      ],
+      "answer": "RjAzOmI=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Grant's Atlas of Anatomy 16e。💡 Self-Assessment 題庫可以考前自我檢測。"
+    },
+    {
+      "id": "F04",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Nine abdominal regions",
+      "image": "assets/healthlibrary/fig04.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=258090429&bookid=3318&resultClick=1#detton-ch004-fig005",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grant's Dissector 18e"
+        },
+        {
+          "id": "b",
+          "text": "Lippincott Williams & Wilkins Atlas of Anatomy 1e"
+        },
+        {
+          "id": "c",
+          "text": "Gartner & Hiatt's Atlas and Text of Histology 8e"
+        }
+      ],
+      "answer": "RjA0OmE=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Grant's Dissector 18e。💡 校外使用請透過圖書館遠端認證（學校帳號）登入。"
+    },
+    {
+      "id": "F05",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Boundaries and contents of lateral cervical region",
+      "image": "assets/healthlibrary/fig05.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=258091514&bookid=3318&resultClick=1#detton-ch007-fig006",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lippincott Williams & Wilkins Atlas of Anatomy 1e"
+        },
+        {
+          "id": "b",
+          "text": "Grant's Atlas of Anatomy 16e"
+        },
+        {
+          "id": "c",
+          "text": "Grant's Dissector 18e"
+        }
+      ],
+      "answer": "RjA1OmM=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Grant's Dissector 18e。💡 可用關鍵字搜尋跨 28 本書的內容。"
+    },
+    {
+      "id": "F06",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Ureter and Relationship to Uterine Artery",
+      "image": "assets/healthlibrary/fig06.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=258093982&bookid=3319&resultClick=1#258094032",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moore's Clinically Oriented Anatomy 10e"
+        },
+        {
+          "id": "b",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        },
+        {
+          "id": "c",
+          "text": "Grant's Atlas of Anatomy 16e"
+        }
+      ],
+      "answer": "RjA2OmM=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Grant's Atlas of Anatomy 16e。💡 點開圖片右上角，可直接「匯出到 PPT」，做報告超方便。"
+    },
+    {
+      "id": "F07",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Muscle spindle. Mouse. Electron microscopy",
+      "image": "assets/healthlibrary/fig07.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=253129083&bookid=3216&resultClick=1#253129205",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lippincott Williams & Wilkins Atlas of Anatomy 1e"
+        },
+        {
+          "id": "b",
+          "text": "Gartner & Hiatt's Atlas and Text of Histology 8e"
+        },
+        {
+          "id": "c",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        }
+      ],
+      "answer": "RjA3OmI=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Gartner & Hiatt's Atlas and Text of Histology 8e。💡 書中章節旁有教學影片，可邊看邊讀。"
+    },
+    {
+      "id": "F08",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Diagram displaying the connective tissue components of skeletal muscle",
+      "image": "assets/healthlibrary/fig08.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=253129083&bookid=3216&resultClick=1#253129091",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        },
+        {
+          "id": "b",
+          "text": "Gartner & Hiatt's Atlas and Text of Histology 8e"
+        },
+        {
+          "id": "c",
+          "text": "Moore's Essential Clinical Anatomy 7e"
+        }
+      ],
+      "answer": "RjA4OmI=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Gartner & Hiatt's Atlas and Text of Histology 8e。💡 Self-Assessment 題庫可以考前自我檢測。"
+    },
+    {
+      "id": "F09",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Diagrammatic representation of the microscopic appearance of cardiac muscle",
+      "image": "assets/healthlibrary/fig09.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=249370402&bookid=2992&resultClick=1#249370450",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grant's Dissector 18e"
+        },
+        {
+          "id": "b",
+          "text": "Grant's Atlas of Anatomy 16e"
+        },
+        {
+          "id": "c",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        }
+      ],
+      "answer": "RjA5OmM=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Atlas of Histology with Functional Correlations 13e。💡 校外使用請透過圖書館遠端認證（學校帳號）登入。"
+    },
+    {
+      "id": "F10",
+      "text": "這張圖出自哪一本書？",
+      "caption": "A section of the lung is illustrated in three dimensions and in transverse section",
+      "image": "assets/healthlibrary/fig10.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=249372044&bookid=2992&resultClick=1#249372050",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        },
+        {
+          "id": "b",
+          "text": "Moore's Clinically Oriented Anatomy 10e"
+        },
+        {
+          "id": "c",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        }
+      ],
+      "answer": "RjEwOmM=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Atlas of Histology with Functional Correlations 13e。💡 可用關鍵字搜尋跨 28 本書的內容。"
+    },
+    {
+      "id": "F11",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Three types of capillaries (transverse sections)",
+      "image": "assets/healthlibrary/fig11.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=249370824&bookid=2992&resultClick=1#249370848",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        },
+        {
+          "id": "b",
+          "text": "Grant's Dissector 18e"
+        },
+        {
+          "id": "c",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        }
+      ],
+      "answer": "RjExOmM=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Atlas of Histology with Functional Correlations 13e。💡 點開圖片右上角，可直接「匯出到 PPT」，做報告超方便。"
+    },
+    {
+      "id": "F12",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Transverse Sections through Femur, Tibia, and Fibula",
+      "image": "assets/healthlibrary/fig12.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=258094310&bookid=3319&resultClick=1#258094319",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grant's Atlas of Anatomy 16e"
+        },
+        {
+          "id": "b",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        },
+        {
+          "id": "c",
+          "text": "Lippincott Williams & Wilkins Atlas of Anatomy 1e"
+        }
+      ],
+      "answer": "RjEyOmE=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Grant's Atlas of Anatomy 16e。💡 書中章節旁有教學影片，可邊看邊讀。"
+    },
+    {
+      "id": "F13",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Lymphoid progenitors give rise to mature but naive T lymphocytes",
+      "image": "assets/healthlibrary/fig13.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=231391137&bookid=2766&resultClick=1#231391195",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lippincott Williams & Wilkins Atlas of Anatomy 1e"
+        },
+        {
+          "id": "b",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        },
+        {
+          "id": "c",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        }
+      ],
+      "answer": "RjEzOmI=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Rubin's Pathology: Mechanisms of Human Disease 8e。💡 Self-Assessment 題庫可以考前自我檢測。"
+    },
+    {
+      "id": "F14",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Werner syndrome",
+      "image": "assets/healthlibrary/fig14.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=231395536&bookid=2766&resultClick=1#strayer8-strayer-8-strayer-ch010-fig005",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grant's Atlas of Anatomy 16e"
+        },
+        {
+          "id": "b",
+          "text": "Moore's Clinically Oriented Anatomy 10e"
+        },
+        {
+          "id": "c",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        }
+      ],
+      "answer": "RjE0OmM=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Rubin's Pathology: Mechanisms of Human Disease 8e。💡 校外使用請透過圖書館遠端認證（學校帳號）登入。"
+    },
+    {
+      "id": "F15",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Retinopathy of Prematurity Results From Oxygen Toxicity",
+      "image": "assets/healthlibrary/fig15.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?bookId=2766&sectionId=231406814&resultClick=1#266094442",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        },
+        {
+          "id": "b",
+          "text": "Grant's Atlas of Anatomy 16e"
+        },
+        {
+          "id": "c",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        }
+      ],
+      "answer": "RjE1OmM=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Rubin's Pathology: Mechanisms of Human Disease 8e。💡 可用關鍵字搜尋跨 28 本書的內容。"
+    },
+    {
+      "id": "F16",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Lower Urinary Tract",
+      "image": "assets/healthlibrary/fig16.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=231392375&bookid=2766&resultClick=1#231392922",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        },
+        {
+          "id": "b",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        },
+        {
+          "id": "c",
+          "text": "Gartner & Hiatt's Atlas and Text of Histology 8e"
+        }
+      ],
+      "answer": "RjE2OmI=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Rubin's Pathology: Mechanisms of Human Disease 8e。💡 點開圖片右上角，可直接「匯出到 PPT」，做報告超方便。"
+    },
+    {
+      "id": "F17",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Surface Projection of the Heart and Mediastinum",
+      "image": "assets/healthlibrary/fig17.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=249252205&bookid=2982&resultClick=1#264900982",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moore's Essential Clinical Anatomy 7e"
+        },
+        {
+          "id": "b",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        },
+        {
+          "id": "c",
+          "text": "Lippincott Williams & Wilkins Atlas of Anatomy 1e"
+        }
+      ],
+      "answer": "RjE3OmM=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Lippincott Williams & Wilkins Atlas of Anatomy 1e。💡 書中章節旁有教學影片，可邊看邊讀。"
+    },
+    {
+      "id": "F18",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Sections of limbs",
+      "image": "assets/healthlibrary/fig18.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=261961590&bookid=3480&resultClick=1#261961646",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moore's Clinically Oriented Anatomy 10e"
+        },
+        {
+          "id": "b",
+          "text": "Gartner & Hiatt's Atlas and Text of Histology 8e"
+        },
+        {
+          "id": "c",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        }
+      ],
+      "answer": "RjE4OmE=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Moore's Clinically Oriented Anatomy 10e。💡 Self-Assessment 題庫可以考前自我檢測。"
+    },
+    {
+      "id": "F19",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Somatic and visceral innervation via spinal, splanchnic, and cranial nerves",
+      "image": "assets/healthlibrary/fig19.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?sectionid=261961590&bookid=3480&resultClick=1#261962001",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moore's Essential Clinical Anatomy 7e"
+        },
+        {
+          "id": "b",
+          "text": "Moore's Clinically Oriented Anatomy 10e"
+        },
+        {
+          "id": "c",
+          "text": "Lippincott Williams & Wilkins Atlas of Anatomy 1e"
+        }
+      ],
+      "answer": "RjE5OmI=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Moore's Clinically Oriented Anatomy 10e。💡 校外使用請透過圖書館遠端認證（學校帳號）登入。"
+    },
+    {
+      "id": "F20",
+      "text": "這張圖出自哪一本書？",
+      "caption": "Internal cranial base and openings providing passage for cranial nerves",
+      "image": "assets/healthlibrary/fig20.webp",
+      "link": "https://integratedsciences-lwwhealthlibrary-com.mmc.idm.oclc.org/content.aspx?bookId=3480&sectionId=261969586&resultClick=1#261969600",
+      "linkText": "前往 Health Library 看原圖",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moore's Clinically Oriented Anatomy 10e"
+        },
+        {
+          "id": "b",
+          "text": "Rubin's Pathology: Mechanisms of Human Disease 8e"
+        },
+        {
+          "id": "c",
+          "text": "Atlas of Histology with Functional Correlations 13e"
+        }
+      ],
+      "answer": "RjIwOmE=",
+      "hint": "點「前往 Health Library 看原圖」，原圖頁面上方就會顯示書名（需先用學校帳號登入圖書館遠端認證）",
+      "explain": "這張圖出自 Moore's Clinically Oriented Anatomy 10e。💡 可用關鍵字搜尋跨 28 本書的內容。"
+    }
+  ]
+}
