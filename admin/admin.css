@@ -749,3 +749,18 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .task-tools .pin-all { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 .task-tools .pin-all .input { width: 90px; min-height: 32px; }
 .choice .daily input.input { position: static; opacity: 1; pointer-events: auto; }
+
+/* 活動編輯頁：先選產品，再選任務卡或答題挑戰 */
+.task-prods { display: flex; flex-wrap: wrap; gap: 8px; }
+.task-prods .prod { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; border: 1.5px solid var(--gray-300);
+  background: #fff; font: 600 14px var(--font-sans); color: var(--navy-800); cursor: pointer; transition: all .15s; }
+.task-prods .prod:hover { border-color: var(--navy-500); }
+.task-prods .prod small { font-size: 11px; font-weight: 500; color: var(--green-600); }
+.task-prods .prod i { font-style: normal; font-size: 11px; min-width: 18px; height: 18px; border-radius: 99px; background: var(--orange-100); color: var(--orange-600); display: grid; place-items: center; padding: 0 5px; }
+.task-prods .prod.on { background: var(--navy-800); border-color: var(--navy-800); color: #fff; }
+.task-prods .prod.on small { color: #bfe8cf; }
+.task-prod-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+.task-prod-items .col { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; align-content: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--gray-300); background: #fff; }
+.task-prod-items .hd { width: 100%; font-weight: 700; font-size: 13px; color: var(--navy-800); }
+.task-prod-items .qrow { display: inline-flex; align-items: center; gap: 6px; }
+.tpl.quest { background: #fffaf5; }

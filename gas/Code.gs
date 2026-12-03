@@ -40,6 +40,7 @@ function routes_() {
     'events.copy': { fn: apiEventsCopy_ },
     'events.delete': { fn: apiEventsDelete_ },
     'events.clearTest': { fn: apiEventsClearTest_ },
+    'events.addTask': { fn: apiEventsAddTask_ },
 
     // 潛在客戶
     'leads.list': { fn: apiLeadsList_ },

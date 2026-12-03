@@ -415,3 +415,36 @@ function apiPublicCompleteTask_(p) {
     return taskStateOut_(ev, find_('Participants', person.participantId));
   });
 }
+
+/**
+ * 從「體驗任務範本庫」直接把一張任務卡加進活動（不用進活動編輯頁）
+ * 會沿用活動原本的任務卡與 PIN；活動還沒開體驗任務時自動打開。
+ */
+function apiEventsAddTask_(p, user) {
+  return withLock_(function () {
+    var ev = find_('Events', p.eventId);
+    if (!ev) throw appError_('找不到這個活動', 'NOT_FOUND');
+    requireEditEvent_(user, ev);
+    if (ev.regMode !== 'before') throw appError_('體驗任務要搭配「先登記再抽」，請先到活動編輯頁修改登記設定');
+    var existing = where_('EventTasks', function (t) { return t.eventId === ev.eventId; })
+      .sort(function (a, b) { return a.sortOrder - b.sortOrder; });
+    var list = existing.map(function (t) {
+      return pick_(t, ['eventTaskId', 'templateId', 'dbName', 'title', 'description', 'dbIntro', 'actionText', 'url',
+        'verifyMethod', 'questId', 'required']);
+    });
+    var x = p.task || {};
+    list.push({
+      eventTaskId: '', templateId: x.templateId, dbName: x.dbName, title: x.title, description: x.description, dbIntro: x.dbIntro,
+      actionText: x.actionText, url: x.url, verifyMethod: x.verifyMethod, questId: x.questId, pin: x.pin, required: x.required
+    });
+    var wasOn = ev.taskMode && ev.taskMode !== 'none';
+    var n = wasOn ? (Number(ev.taskMinOptional) || 0) : 0;
+    var hasRequired = list.some(function (t) { return bool_(t.required); });
+    if (!hasRequired && n < 1) n = 1;
+    var tasks = cleanEventTasks_(list, 'cards', n, existing);
+    update_('Events', ev.eventId, { taskMode: 'cards', taskMinOptional: n });
+    syncEventTasks_(ev.eventId, tasks);
+    cacheRemove_('pub_' + ev.eventCode);
+    return { eventId: ev.eventId, title: ev.title, eventCode: ev.eventCode, taskCount: tasks.length, turnedOn: !wasOn };
+  });
+}

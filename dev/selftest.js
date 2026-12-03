@@ -431,6 +431,26 @@ console.log('\n[答題挑戰（Sanford）]');
   check('清除測試資料包含任務紀錄', cl.questSubmissions === 1 && rows('QuestSubmissions').length === 2, cl);
 }
 
+console.log('\n[從範本庫加入活動]');
+{
+  const tpls2 = ok('templates.list', {}, amy.token);
+  const up = tpls2.find((t) => t.dbName === 'UpToDate');
+  const ev = ok('events.save', { event: baseEvent('ADD1', c1.clientId, { regMode: 'before', dailyLimit: 1 }), prizes: [{ name: '筆', quantity: 5 }] }, amy.token);
+  const id = ev.event.eventId;
+  check('別人不能加任務到我的活動', call('events.addTask', { eventId: id, task: { dbName: 'X', title: 'x', verifyMethod: 'self_check' } }, ben.token).code === 'FORBIDDEN');
+  check('工作人員核銷任務要 PIN', !call('events.addTask', { eventId: id, task: { templateId: up.templateId, dbName: 'UpToDate', title: up.title, verifyMethod: 'staff_pin' } }, amy.token).ok);
+  const a1 = ok('events.addTask', { eventId: id, task: { templateId: up.templateId, dbName: 'UpToDate', title: up.title, verifyMethod: 'staff_pin', pin: '1111' } }, amy.token);
+  const g1 = ok('events.get', { eventId: id }, amy.token).event;
+  check('加入選做任務卡：自動打開體驗任務、選做至少 1', a1.turnedOn && g1.taskMode === 'cards' && g1.taskMinOptional === 1 && g1.tasks.length === 1, g1);
+  ok('events.addTask', { eventId: id, task: { dbName: 'Sanford（熱病）', title: 'Sanford 臨床檢索挑戰', verifyMethod: 'quest', questId: 'sanford-clinical-2026', pin: '123456', required: true } }, amy.token);
+  const g2 = ok('events.get', { eventId: id }, amy.token).event;
+  check('加入答題挑戰：原本的任務卡與 PIN 都保留', g2.tasks.length === 2 && g2.tasks[0].hasPin && g2.tasks[1].questId === 'sanford-clinical-2026' && g2.tasks[1].required);
+  const r1 = ok('public.register', { eventCode: 'ADD1', name: '加', email: 'add@example.com', organization: '清大', identity: '學生', privacyConsent: true });
+  check('原本任務卡的 PIN 仍可核銷', ok('public.completeTask', { eventCode: 'ADD1', pt: r1.pt, eventTaskId: g2.tasks[0].eventTaskId, pin: '1111' }).progress.completed.length === 1);
+  const none = ok('events.save', { event: baseEvent('ADD2', c1.clientId, { regMode: 'none' }), prizes: [{ name: '筆', quantity: 5 }] }, amy.token);
+  check('不是先登記再抽的活動不能加', !call('events.addTask', { eventId: none.event.eventId, task: { dbName: 'X', title: 'x', verifyMethod: 'self_check' } }, amy.token).ok);
+}
+
 console.log('\n[停用帳號]');
 ok('users.save', { userId: ben.user.userId, role: 'sales', status: 'disabled' }, A);
 check('停用後原本的登入立即失效', call('events.list', {}, ben.token).code === 'AUTH');

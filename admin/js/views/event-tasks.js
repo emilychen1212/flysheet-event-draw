@@ -4,17 +4,11 @@
  */
 import { cachedApi } from '../../../assets/js/api.js';
 import { $, esc, ICON, toast, toastErr, modal } from '../ui.js';
-import { VERIFY } from './templates.js';
+import { VERIFY, loadQuests, productCatalog, questDbName, questPreviewUrl } from './templates.js';
 
 const key = (n) => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const hasPinMethod = (v) => v === 'staff_pin' || v === 'quest';
 
-/** 答題挑戰的題庫清單（repo 裡的 quests/index.json） */
-let questList = null;
-export function loadQuests() {
-  if (!questList) questList = fetch('../quests/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  return questList;
-}
 
 export function tasksSectionHtml(ev, dis, num) {
   return `<section class="card" id="s-task">
@@ -28,8 +22,7 @@ export function tasksSectionHtml(ev, dis, num) {
     </div>
     <input type="hidden" name="taskMode">
     <div id="taskBox">
-      ${dis ? '' : `<div class="task-add-head"><b>加入任務卡</b><span class="muted small">點範本就會複製成這個活動的任務，之後修改不影響範本。</span>
-        <span id="otherTpl"></span></div>
+      ${dis ? '' : `<div class="task-add-head"><b>加入任務卡</b><span class="muted small">① 先選產品　② 再選任務卡或答題挑戰。會複製成這個活動的任務，之後修改不影響範本。</span></div>
       <div class="task-add" id="taskAdd"></div>`}
       <div class="task-tools">
         <span class="small"><b>任務卡</b>（點卡片編輯）</span>
@@ -95,6 +88,7 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
           ${t.verifyMethod === 'quest' && t.questId ? `・<a href="../quest/?preview=${encodeURIComponent(t.questId)}" target="_blank" rel="noopener" data-preview>試玩 ↗</a>` : ''}</div>
       </article>`).join('') || '<div class="muted small">還沒有加入任務卡</div>';
     sync();
+    drawAdd();   // 產品按鈕上的已加入數量
   };
 
   const editTask = async (i) => {
@@ -162,23 +156,24 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
     draw(); markDirty();
   };
 
+  let product = '';   // 目前選的產品（key）
   const drawAdd = () => {
     const box = $('#taskAdd', root);
     if (!box) return;
-    const byDb = {};
-    tpls.forEach((t) => { (byDb[key(t.dbName)] = byDb[key(t.dbName)] || []).push(t); });
-    const tplBtn = (t, withDb) => `<button type="button" class="btn sm" data-add="${esc(t.templateId)}">${ICON.plus}${withDb ? esc(t.dbName) + '：' : ''}${esc(t.title)}</button>`;
-    const used = new Set(cdbs.map((c) => key(c.dbName)));
-    box.innerHTML = cdbs.map((c) => `<div class="db"><b>${esc(c.dbName)}</b>
-      ${(byDb[key(c.dbName)] || []).map((t) => tplBtn(t)).join('') || '<span class="muted">範本庫沒有這個資料庫的範本</span>'}</div>`).join('') ||
-      `<div class="muted small">這個客戶還沒設定「訂購的資料庫」，可以到<a href="#/clients/${esc(F('clientId').value)}">客戶頁</a>設定，或用右上「從其他資料庫的範本加入」。</div>`;
-    if (quests.length) {
-      box.insertAdjacentHTML('beforeend', `<div class="db"><b>🧩 答題挑戰</b>${quests.map((q) => `<button type="button" class="btn sm" data-quest="${esc(q.questId)}">${ICON.plus}${esc(q.title)}</button>
-        <a class="small" href="../quest/?preview=${encodeURIComponent(q.questId)}" target="_blank" rel="noopener">試玩 ↗</a>`).join('')}</div>`);
-    }
-    const others = tpls.filter((t) => !used.has(key(t.dbName)));
-    $('#otherTpl', root).innerHTML = others.length ? `<details class="pop"><summary class="btn sm">${ICON.plus}從其他資料庫的範本加入（${others.length}）</summary>
-      <div class="pop-box">${others.map((t) => tplBtn(t, true)).join('')}</div></details>` : '';
+    const owned = cdbs.map((c) => c.dbName);
+    const cat = productCatalog(tpls, quests, owned);
+    const ownedKeys = new Set(owned.map(key));
+    if (product && !cat.some((g) => g.key === product)) product = '';
+    const g = cat.find((x) => x.key === product);
+    const used = (pk) => tasks.filter((t) => key(t.dbName) === pk).length;
+    box.innerHTML = `<div class="task-prods" role="group" aria-label="選擇產品">${cat.map((x) => `<button type="button" class="prod ${x.key === product ? 'on' : ''} ${ownedKeys.has(x.key) ? 'owned' : ''}" data-prod="${esc(x.key)}" aria-pressed="${x.key === product}">
+        ${esc(x.name)}${ownedKeys.has(x.key) ? '<small>已訂購</small>' : ''}${used(x.key) ? `<i>${used(x.key)}</i>` : ''}</button>`).join('') || '<span class="muted small">範本庫還沒有任何產品</span>'}</div>
+      ${!cdbs.length ? `<div class="muted small" style="margin-top:6px">小提醒：到<a href="#/clients/${esc(F('clientId').value)}">客戶頁</a>設定「訂購的資料庫」，那些產品會排在最前面並帶入該校連結。</div>` : ''}
+      ${g ? `<div class="task-prod-items">
+        <div class="col"><div class="hd">📋 任務卡</div>${g.templates.map((t) => `<button type="button" class="btn sm" data-add="${esc(t.templateId)}">${ICON.plus}${esc(t.title)}</button>`).join('') || '<span class="muted small">這個產品還沒有任務卡範本，可以到「體驗任務範本庫」新增</span>'}</div>
+        <div class="col"><div class="hd">🧩 答題挑戰</div>${g.quests.map((q) => `<span class="qrow"><button type="button" class="btn sm" data-quest="${esc(q.questId)}">${ICON.plus}${esc(q.title)}</button>
+          <a class="small" href="${esc(questPreviewUrl(q.questId))}" target="_blank" rel="noopener">試玩 ↗</a></span>`).join('') || '<span class="muted small">這個產品還沒有答題挑戰，想做的話把題目交給開發者</span>'}</div>
+      </div>` : (cat.length ? '<div class="muted small" style="margin-top:8px">👆 先點一個產品，再選要加入的任務卡或答題挑戰</div>' : '')}`;
   };
 
   const loadClient = async () => {
@@ -208,7 +203,8 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
     const addQ = e.target.closest('[data-quest]');
     if (addQ) {
       const q = quests.find((x) => x.questId === addQ.dataset.quest);
-      tasks.push({ eventTaskId: '', templateId: '', dbName: q.dbName || q.resource || '答題挑戰', title: q.title, description: q.subtitle || '',
+      const cq = cdbs.find((x) => key(x.dbName) === key(questDbName(q)));
+      tasks.push({ eventTaskId: '', templateId: '', dbName: cq ? cq.dbName : questDbName(q), title: q.title, description: q.subtitle || '',
         dbIntro: q.resource || '', actionText: '', url: '', verifyMethod: 'quest', questId: q.questId, pin: '', hasPin: false, required: true,
         clientUrl: '', templateUrl: '' });
       if (!F('taskOn').checked) F('taskOn').checked = true;
@@ -217,6 +213,8 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
       toast(`已加入「${q.title}」，請設定工作人員 PIN`);
       return;
     }
+    const pb = e.target.closest('[data-prod]');
+    if (pb) { product = product === pb.dataset.prod ? '' : pb.dataset.prod; drawAdd(); return; }
     const add = e.target.closest('[data-add]');
     if (add) {
       const t = tpls.find((x) => x.templateId === add.dataset.add);
@@ -225,7 +223,6 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
         dbIntro: t.dbIntro, actionText: t.actionText, url: '', verifyMethod: t.verifyMethod === 'self_check' ? 'self_check' : 'staff_pin',
         pin: '', hasPin: false, required: false, clientUrl: c ? c.url : '', templateUrl: t.defaultUrl });
       if (!F('taskOn').checked) { F('taskOn').checked = true; if (!(parseInt(F('taskMinOptional').value, 10) > 0)) F('taskMinOptional').value = 1; }
-      add.closest('details')?.removeAttribute('open');
       draw(); markDirty();
       toast(`已加入「${t.title}」，點卡片可以編輯`);
       return;
