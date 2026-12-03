@@ -9,7 +9,7 @@
 import { api } from '../assets/js/api.js';
 import { sfx, setMuted, isMuted, unlock } from './sound.js';
 import { celebrate } from './celebrate.js';
-import { renderPromo } from './promo.js';
+import { feedbackButton } from './feedback.js';
 import { renderTasks, savePt, loadPt } from './tasks.js';
 
 const params = new URLSearchParams(location.search);
@@ -326,12 +326,12 @@ function showResult(res) {
   </div>`;
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   $('#next')?.addEventListener('click', nextPerson);
-  if (!claimForm) showPromo(box, p);
+  if (!claimForm) showFeedback(box, res);
 
   if (claimForm) {
     S.playing = true; // 還沒填完領獎資料，離開前提醒
     bindForm($('#regForm', box), async (d) => {
-      const r = await api('public.register', { ...d, eventCode: CODE, claimToken: res.claimToken });
+      const r = await api('public.register', { ...d, eventCode: CODE, claimToken: res.claimToken, feedbackToken: res.feedbackToken || '' });
       S.playing = false;
       S.participantId = r.participantId;
       S.lastReg = d;
@@ -339,19 +339,15 @@ function showResult(res) {
         <p class="note">${booth ? '請向工作人員領取獎品' : '請出示此畫面向工作人員領獎'}</p>
         <div class="actions">${booth ? '<button class="p-btn navy" id="next">下一位</button>' : ''}</div>`;
       $('#next')?.addEventListener('click', nextPerson);
-      showPromo(box, p);
+      showFeedback(box, res);
     });
   }
 }
 
-/** 自助掃碼＋有開推廣頁：在結果下方顯示推廣產品 */
-function showPromo(box, prize) {
-  const ev = S.ev;
-  if (ev.drawMode !== 'self' || !ev.promoEnabled || !(ev.promoProducts || []).length) return;
-  renderPromo(box, {
-    eventCode: CODE, products: ev.promoProducts, won: !prize.isLose, prizeName: prize.name,
-    reg: S.lastReg, participantId: S.participantId
-  });
+/** 自助掃碼＋有開活動回饋：結果卡片下方放「前往活動回饋」按鈕 */
+function showFeedback(box, res) {
+  if (S.ev.drawMode !== 'self' || !res.feedbackToken) return;
+  feedbackButton(box.querySelector('.p-result'), { eventCode: CODE, token: res.feedbackToken });
 }
 
 /* ---------- 體驗任務 ---------- */

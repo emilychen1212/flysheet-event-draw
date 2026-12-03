@@ -28,7 +28,7 @@ export async function render(root, _p, app) {
 
   root.innerHTML = `
     <div class="page-head">
-      <div><h1>潛在客戶</h1><div class="sub">${app.isAdmin() ? '所有活動' : '你負責的活動'}推廣頁收到的需求（不含測試資料）</div></div>
+      <div><h1>潛在客戶</h1><div class="sub">${app.isAdmin() ? '所有活動' : '你負責的活動'}推廣與活動回饋收到的需求（不含測試資料）</div></div>
       <div class="actions"><button class="btn" id="btnExport" ${leads.length ? '' : 'disabled'}>${ICON.download}匯出 Excel</button></div>
     </div>
     ${leads.length ? `<div class="filters">
@@ -47,7 +47,7 @@ export async function render(root, _p, app) {
 
   const draw = () => {
     if (!leads.length) {
-      $('#list').innerHTML = `<div class="card">${emptyHtml({ art: ART_LEAD, title: '還沒有潛在客戶', text: '在「自助掃碼」活動開啟推廣頁，參與者抽完獎就能申請試用或詢問產品' })}</div>`;
+      $('#list').innerHTML = `<div class="card">${emptyHtml({ art: ART_LEAD, title: '還沒有潛在客戶', text: '在「自助掃碼」活動開啟活動回饋，參與者勾選想試用、想了解的產品就會列在這裡' })}</div>`;
       return;
     }
     const list = filtered();

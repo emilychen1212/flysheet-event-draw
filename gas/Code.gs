@@ -57,6 +57,8 @@ function routes_() {
     'public.questState': { pub: true, fn: apiPublicQuestState_ },
     'public.questSubmit': { pub: true, fn: apiPublicQuestSubmit_ },
     'public.questVerify': { pub: true, fn: apiPublicQuestVerify_ },
+    'public.feedbackState': { pub: true, fn: apiPublicFeedbackState_ },
+    'public.feedbackSubmit': { pub: true, fn: apiPublicFeedbackSubmit_ },
 
     // 報表
     'reports.get': { fn: apiReportsGet_ },

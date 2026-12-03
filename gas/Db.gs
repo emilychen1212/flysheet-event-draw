@@ -32,6 +32,9 @@ var SCHEMA = {
   // 答題挑戰：每位參加者、每個任務一筆
   QuestSubmissions: ['submissionId', 'eventId', 'eventTaskId', 'questId', 'participantId', 'email', 'role', 'answers',
     'wrongAttempts', 'hintsUsed', 'durationSec', 'completionCode', 'isMaster', 'completedAt', 'verifiedAt', 'isTest',
+    'createdAt', 'updatedAt'],
+  // 活動回饋：抽完獎填寫，每人（或每次抽獎）一筆
+  Feedback: ['feedbackId', 'eventId', 'participantId', 'drawId', 'overall', 'products', 'interests', 'comment', 'isTest',
     'createdAt', 'updatedAt']
 };
 
@@ -39,16 +42,16 @@ var ID_FIELD = {
   Users: 'userId', Clients: 'clientId', Events: 'eventId', Prizes: 'prizeId',
   Participants: 'participantId', Draws: 'drawId', Leads: 'leadId', Settings: 'key',
   TaskTemplates: 'templateId', ClientDatabases: 'cdbId', EventTasks: 'eventTaskId', TaskCompletions: 'completionId',
-  QuestSubmissions: 'submissionId'
+  QuestSubmissions: 'submissionId', Feedback: 'feedbackId'
 };
 
 var NUM_FIELDS = { quantity: 1, remaining: 1, sortOrder: 1, dailyLimit: 1, taskMinOptional: 1,
-  wrongAttempts: 1, hintsUsed: 1, durationSec: 1 };
+  wrongAttempts: 1, hintsUsed: 1, durationSec: 1, overall: 1 };
 var BOOL_FIELDS = {
   promoEnabled: 1, isTestMode: 1, isLose: 1, isSpecial: 1, privacyConsent: 1,
   wantsProductInfo: 1, isTest: 1, productOwned: 1, required: 1, isMaster: 1
 };
-var JSON_FIELDS = { regFields: 1, promoProducts: 1, customAnswers: 1, coOwnerIds: 1, quizJson: 1, selectedDbs: 1, answers: 1 };
+var JSON_FIELDS = { regFields: 1, promoProducts: 1, customAnswers: 1, coOwnerIds: 1, quizJson: 1, selectedDbs: 1, answers: 1, products: 1, interests: 1 };
 
 var TABLES_ = {};
 

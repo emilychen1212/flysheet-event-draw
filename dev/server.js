@@ -54,7 +54,14 @@ if (process.env.SEED !== '0') {
     for (let i = 0; i < 60; i++) {
       const r = call('public.register', { eventCode: 'EBM27', name: '參與者' + i, email: `p${i}@example.com`, organization: orgs[i % orgs.length],
         identity: ids[i % ids.length], identityOther: ids[i % ids.length] === '其他' ? '藥師' : '', privacyConsent: true, wantsProductInfo: i % 3 !== 0 });
-      if (r.ticket) call('public.draw', { eventCode: 'EBM27', ticket: r.ticket, deviceType: i % 4 ? 'mobile' : 'desktop' });
+      const d = r.ticket ? call('public.draw', { eventCode: 'EBM27', ticket: r.ticket, deviceType: i % 4 ? 'mobile' : 'desktop' }) : null;
+      if (d && d.feedbackToken && i % 3 !== 2) {
+        const prods = [['UpToDate', 'often', i % 5 === 0 ? ['trial'] : []], ['JoVE', i % 2 ? 'already' : 'sometimes', i % 7 === 0 ? ['training'] : []], ['ClinicalKey', ['often', 'sometimes', 'no'][i % 3], []]]
+          .filter((_, k) => (i + k) % 2 === 0)
+          .map(([name, willUse, intents], k) => ({ name, willUse, intents, helpful: 3 + ((i + k) % 3) }));
+        call('public.feedbackSubmit', { eventCode: 'EBM27', token: d.feedbackToken, overall: 3 + (i % 3), products: prods,
+          interests: i % 4 === 0 ? ['ClinicalKey'] : [], comment: ['', '活動很有趣，下次還想參加！', '希望可以多介紹查文獻的技巧', ''][i % 4] });
+      }
     }
     g.resetTables_();
     const peak = [10, 10, 10, 12, 12, 12, 12, 13, 15, 15, 16, 16];
@@ -73,7 +80,8 @@ if (process.env.SEED !== '0') {
       verifyMethod: 'staff_pin', pin: '1234' }, extra || {});
     call('events.save', { event: { eventCode: 'NTHU', clientId: nthu.clientId, title: '資料庫體驗抽抽樂', subtitle: '完成資料庫體驗任務就能抽獎！',
       clientDisplayName: '清華大學圖書館 × 飛資得', startAt: '2026-11-01T09:00', endAt: '2026-12-31T17:00', status: 'active', gameType: 'wheel',
-      drawMode: 'self', regMode: 'before', dailyLimit: 1, taskMode: 'cards', taskMinOptional: 1 },
+      drawMode: 'self', regMode: 'before', dailyLimit: 1, taskMode: 'cards', taskMinOptional: 1, promoEnabled: true,
+      promoProducts: [{ name: 'ClinicalKey', intro: '醫學電子書、期刊與臨床資訊一站搜尋' }] },
       prizes: [{ label: '頭獎', name: '保溫杯', quantity: 5, isSpecial: true }, { label: '精美好禮', name: '帆布袋', quantity: 30 }, { name: '再接再厲', quantity: 20, isLose: true }],
       tasks: [tk('UpToDate', { required: true }), tk('JoVE'), tk('Acland', { verifyMethod: 'self_check', pin: '' }), tk('HST')] }, sales);
   }

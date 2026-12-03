@@ -44,6 +44,38 @@ function questSectionHtml(quests, banks) {
   }).join('');
 }
 
+const FB_FACE = ['😞 不太好', '😐 普通', '🙂 不錯', '😄 很棒', '🤩 超讚'];
+const FB_USE = [['already', '已經在用'], ['often', '會常用'], ['sometimes', '偶爾會用'], ['no', '應該不會']];
+const FB_INTENT = { recommend: '推薦採購', recommendOwned: '推薦續訂', trial: '想試用', training: '想預約教育訓練', info: '想收到更多資訊' };
+const fbIntentText = (p) => Object.entries(p.intents || {}).map(([k, v]) => `${FB_INTENT[k === 'recommend' && p.owned ? 'recommendOwned' : k] || k} ${v}`).join('、');
+const fbAvg = (v) => (v === null || v === undefined ? '—' : v.toFixed(1));
+
+function feedbackSectionHtml(f) {
+  const intents = f.products.reduce((s, p) => s + Object.values(p.intents || {}).reduce((a, b) => a + b, 0), 0)
+    + f.interests.reduce((s, x) => s + x.count, 0);
+  return `<section class="card rtask" style="margin-top:16px">
+    <h2 class="card-title"><span>📝 活動回饋</span><span class="muted small">不含測試資料</span></h2>
+    <div class="grid rtask-stats">
+      <div class="stat"><span class="v">${f.responses}</span><span class="l">回饋份數</span><span class="hint">填答率 ${pct(f.rate)}</span></div>
+      <div class="stat"><span class="v">${fbAvg(f.overallAvg)}<small> / 5</small></span><span class="l">整體感受平均</span></div>
+      <div class="stat"><span class="v">${intents}</span><span class="l">想更進一步＋有興趣</span><span class="hint">已自動轉成潛在客戶</span></div>
+    </div>
+    ${f.responses ? `<h3 class="rsub">整體感受</h3>
+    ${barList(FB_FACE.map((n, i) => ({ name: n, count: f.overall[i] })).reverse(), f.responses)}
+    <h3 class="rsub">各產品回饋</h3>
+    <div class="table-wrap"><table class="table"><thead><tr><th>產品</th><th class="num">回饋人數</th><th class="num">平均幫助程度</th>
+      ${FB_USE.map(([, l]) => `<th class="num">${l}</th>`).join('')}<th>想更進一步</th></tr></thead>
+      <tbody>${f.products.map((p) => `<tr><td><b>${esc(p.name)}</b>${p.owned ? ' <span class="badge">已購買</span>' : ''}</td><td class="num">${p.n}</td>
+        <td class="num"><b>${fbAvg(p.avgHelpful)}</b></td>${FB_USE.map(([k]) => `<td class="num">${p.willUse[k] || 0}</td>`).join('')}
+        <td class="small">${esc(fbIntentText(p)) || '—'}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">沒有產品回饋</td></tr>'}</tbody></table></div>
+    <h3 class="rsub">其他產品「有興趣了解」</h3>
+    ${barList(f.interests, f.responses)}
+    <h3 class="rsub">想對我們說的話（${f.comments.length}）</h3>
+    ${f.comments.length ? `<ul class="fb-comments">${f.comments.map((c) => `<li><span>${FB_FACE[c.overall - 1].split(' ')[0]}</span>${esc(c.text)}</li>`).join('')}</ul>` : '<div class="muted small">還沒有留言</div>'}`
+    : '<div class="muted small" style="margin-top:8px">還沒有人填寫回饋</div>'}
+  </section>`;
+}
+
 const pct = (r) => (r === null || r === undefined ? '—' : Math.round(r * 100) + '%');
 const slotLabel = (i, min = 30) => { const m = i * min; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
@@ -154,6 +186,8 @@ export async function render(root, [eventId], app) {
 
     ${r.quests ? questSectionHtml(r.quests, banks) : ''}
 
+    ${r.feedback ? feedbackSectionHtml(r.feedback) : ''}
+
     <div class="grid cols-2" style="margin-top:16px">
       <section class="card"><h2 class="card-title"><span>服務單位（前 10 名）</span></h2>${barList(r.organizations, r.registered)}</section>
       <section class="card"><h2 class="card-title"><span>身分</span></h2>${barList(r.identities, r.registered)}</section>
@@ -252,7 +286,19 @@ export async function render(root, [eventId], app) {
           ...(d.quests || []).map((x) => [x.completedAt, x.verifiedAt || '未確認', x.taskTitle, x.name, x.email, x.organization,
             roleName(banks[x.questId], x.role), x.durationSec, x.wrongAttempts, x.hintsUsed, x.isMaster ? '是' : '', x.completionCode]),
           [], ['說明', '不含測試資料。挑戰達人只是徽章，不影響抽獎資格。']
-        ], widths: [20, 40, 14, 12, 26, 22, 14, 10, 10, 10, 10, 10] }] : [])
+        ], widths: [20, 40, 14, 12, 26, 22, 14, 10, 10, 10, 10, 10] }] : []),
+        ...(r.feedback ? [{ name: '活動回饋', aoa: [
+          ['回饋份數', r.feedback.responses, `填答率 ${pct(r.feedback.rate)}`], ['整體感受平均', fbAvg(r.feedback.overallAvg), '滿分 5'], [],
+          ['整體感受', '人數'], ...FB_FACE.map((n, i) => [n, r.feedback.overall[i]]).reverse(), [],
+          ['產品', '已購買', '回饋人數', '平均幫助程度', ...FB_USE.map(([, l]) => l), '想更進一步'],
+          ...r.feedback.products.map((p) => [p.name, p.owned ? '是' : '', p.n, fbAvg(p.avgHelpful), ...FB_USE.map(([k]) => p.willUse[k] || 0), fbIntentText(p)]), [],
+          ['其他產品有興趣了解', '人數'], ...r.feedback.interests.map((x) => [x.name, x.count]), [],
+          ['填寫時間', '姓名', '服務單位', 'Email', '整體感受', '體驗產品回饋', '有興趣了解', '想對我們說的話'],
+          ...(d.feedback || []).map((x) => [x.createdAt, x.name, x.organization, x.email, FB_FACE[x.overall - 1],
+            x.products.map((p) => `${p.name}：幫助 ${p.helpful}／${(FB_USE.find(([k]) => k === p.willUse) || [, p.willUse])[1]}${p.intents.length ? '／' + p.intents.map((k) => FB_INTENT[k === 'recommend' && p.owned ? 'recommendOwned' : k] || k).join('、') : ''}`).join('\n'),
+            x.interests.join('、'), x.comment]),
+          [], ['說明', '不含測試資料。幫助程度 1～5（5 最有幫助）。「想更進一步」與「有興趣了解」已自動列入潛在客戶名單（備註：活動回饋）。']
+        ], widths: [20, 12, 22, 26, 12, 44, 20, 40] }] : [])
       ]);
     } catch (err) { toastErr(err); }
   }));

@@ -87,7 +87,7 @@ export async function render(root, [eventId], app) {
 
     <nav class="section-nav">
       <a data-jump="s-basic">基本資訊</a><a data-jump="s-mode">抽獎方式</a><a data-jump="s-game">遊戲形式</a><a data-jump="s-prize">獎池</a>
-      <a data-jump="s-reg">登記設定</a><a data-jump="s-task">體驗任務</a><a data-jump="s-promo">推廣產品</a><a data-jump="s-test">測試模式</a>${isNew ? '' : '<a data-jump="publish">發布</a>'}
+      <a data-jump="s-reg">登記設定</a><a data-jump="s-task">體驗任務</a><a data-jump="s-promo">活動回饋</a><a data-jump="s-test">測試模式</a>${isNew ? '' : '<a data-jump="publish">發布</a>'}
     </nav>
 
     <form id="form" autocomplete="off">
@@ -179,12 +179,13 @@ export async function render(root, [eventId], app) {
     ${tasksSectionHtml(ev, dis, 6)}
 
     <section class="card" id="s-promo">
-      <h2 class="card-title"><span><span class="num">7</span>本次推廣產品</span></h2>
-      <p class="muted small" style="margin-top:-6px">下方是前台卡片的預覽；點卡片右上角 ✎ 編輯。已購買的產品前台按鈕是「想學更多使用技巧」，尚未購買的是「有興趣了解更多」。</p>
+      <h2 class="card-title"><span><span class="num">7</span>活動回饋與推廣產品</span></h2>
+      <p class="muted small" style="margin-top:-6px">參與者抽完獎會看到「📝 前往活動回饋」。問卷先問整體感受，再請他針對<b>體驗過的產品</b>回饋：有體驗任務的活動自動帶入他完成任務的產品；沒有任務的活動由他自己勾選（選項＝任務產品＋下方推廣產品）。沒體驗到的產品會列在「有興趣了解哪些」。<br>
+        勾了「想更進一步」或「有興趣了解」，會自動用登記資料建立潛在客戶，不用再填一次。是否「已購買」會影響可選的項目（推薦採購／試用 vs. 推薦續訂／教育訓練）。</p>
       <div class="mgrid" id="promoList"></div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--gray-200)">
-        <div id="promoOff" class="muted small">推廣頁只在「自助掃碼」時顯示：參與者抽完獎，可以看到這些產品並留下需求。攤位操作時清單一樣會保留。</div>
-        <div id="promoOn"><label class="switch"><input type="checkbox" name="promoEnabled" ${dis}><span class="track"></span>抽完獎後，在前台顯示推廣頁</label></div>
+        <div id="promoOff" class="muted small">活動回饋只在「自助掃碼」時顯示（參與者用自己的手機填）。攤位操作時清單一樣會保留。</div>
+        <div id="promoOn"><label class="switch"><input type="checkbox" name="promoEnabled" ${dis}><span class="track"></span>抽完獎後，顯示「前往活動回饋」問卷</label></div>
       </div>
     </section>
 
@@ -411,7 +412,6 @@ export async function render(root, [eventId], app) {
           ${ro ? '' : `<button type="button" class="mc-edit" data-edit title="編輯">${ICON.edit}</button>`}</div>
         <div class="mc-desc">${esc(p.intro) || '<span class="muted">（還沒有介紹）</span>'}</div>
         ${p.url ? '<div class="mc-link">產品介紹 ↗</div>' : ''}
-        <div class="mc-btn ${p.owned ? 'navy' : ''}">${p.owned ? '想學更多使用技巧' : '有興趣了解更多'}</div>
       </article>`).join('') + (ro ? '' : `<button type="button" class="mcard madd" id="addPromo">${ICON.plus}<span>新增推廣產品</span></button>`) +
       (ro && !promo.length ? '<div class="muted small">還沒有推廣產品</div>' : '');
   };
@@ -508,7 +508,6 @@ export async function render(root, [eventId], app) {
     if (d.prizes.some((p) => !p.name)) return ['有獎項還沒填名稱'];
     if (d.prizes.some((p) => p.quantity < 0)) return ['獎項數量要是 0 以上的整數'];
     if (!d.prizes.some((p) => !p.isLose)) return ['至少要有一個不是「銘謝惠顧」的獎項'];
-    if (e.promoEnabled && e.drawMode === 'self' && !e.promoProducts.some((p) => p.name.trim())) return ['推廣頁已開啟，請至少新增一個推廣產品'];
     const tk = taskCtl.validate(e.regMode);
     if (tk) return tk;
     return null;

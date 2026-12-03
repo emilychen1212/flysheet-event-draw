@@ -333,6 +333,7 @@ function apiEventsDelete_(p, user) {
     removeWhere_('EventTasks', mine);
     removeWhere_('TaskCompletions', mine);
     removeWhere_('QuestSubmissions', mine);
+    removeWhere_('Feedback', mine);
     remove_('Events', ev.eventId);
     cacheRemove_('pub_' + ev.eventCode);
     return true;
@@ -356,8 +357,9 @@ function apiEventsClearTest_(p, user) {
     var leads = removeWhere_('Leads', isTestOf);
     var done = removeWhere_('TaskCompletions', isTestOf);
     var quests = removeWhere_('QuestSubmissions', isTestOf);
+    var feedback = removeWhere_('Feedback', isTestOf);
     cacheRemove_('pub_' + ev.eventCode);
-    return { draws: draws.length, participants: participants.length, leads: leads.length, taskCompletions: done.length, questSubmissions: quests.length };
+    return { draws: draws.length, participants: participants.length, leads: leads.length, taskCompletions: done.length, questSubmissions: quests.length, feedback: feedback.length };
   });
 }
 

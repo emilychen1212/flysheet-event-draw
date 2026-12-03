@@ -172,6 +172,7 @@ function apiPublicRegister_(p) {
       var created = insert_('Participants', d);
       update_('Draws', draw.drawId, { participantId: created.participantId });
       cacheRemove_('cl_' + p.claimToken);
+      bindFeedbackToken_(ev, p.feedbackToken, created.participantId);
       return { participantId: created.participantId };
     }
 
@@ -245,6 +246,7 @@ function apiPublicDraw_(p) {
       cachePutJson_('cl_' + claim, { eventId: ev.eventId, drawId: draw.drawId }, CONFIG.CLAIM_SECONDS);
       res.claimToken = claim;
     }
+    if (feedbackOn_(ev)) res.feedbackToken = issueFeedbackToken_(ev, participantId, draw.drawId);
     return res;
   });
 }
