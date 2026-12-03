@@ -8,6 +8,7 @@ import { regFieldsHtml, readRegFields, bindRegFields } from './reg-fields.js';
 import { editClient } from './clients.js';
 import { publishHtml, bindPublish } from './publish.js';
 import { tasksSectionHtml, bindTasks } from './event-tasks.js';
+import { loadProducts, productSelectHtml, readProduct, bindProductSelect } from './templates.js';
 
 const PALETTE = ['#f27a2b', '#1b2a52', '#f8b07c', '#3d5596', '#e8b839', '#2d8a57', '#c4432b', '#8a6fc7', '#4aa3c2', '#d96aa0'];
 const LOSE_COLOR = '#cfc8bd';
@@ -403,6 +404,7 @@ export async function render(root, [eventId], app) {
 
   /* ---------- 推廣產品（預覽小卡片＋編輯視窗） ---------- */
   const promo = (ev.promoProducts || []).map((p) => ({ ...p }));
+  const products = ro ? [] : await loadProducts();
   const drawPromo = () => {
     $('#promoList').innerHTML = promo.map((p, i) => `<article class="mcard pcard ${p.owned ? 'owned' : ''}" data-i="${i}" ${ro ? '' : 'tabindex="0" role="button" aria-label="編輯 ' + esc(p.name) + '"'}>
         <div class="mc-top"><b class="mc-name">${esc(p.name) || '（未命名）'}</b>${p.owned ? '<span class="tag ok">已購買</span>' : ''}
@@ -418,19 +420,28 @@ export async function render(root, [eventId], app) {
     const p = isNew ? { name: '', intro: '', url: '', owned: false } : promo[i];
     const r = await modal({
       title: isNew ? '新增推廣產品' : '編輯推廣產品',
-      body: `<div class="field"><label>產品名稱<span class="req">*</span></label><input class="input" id="pName" maxlength="100" value="${esc(p.name)}" placeholder="例：UpToDate"></div>
+      body: `<div class="field" id="pNameBox"><label>產品<span class="req">*</span></label>${productSelectHtml(p.name, products, { allowOther: true, otherLabel: '其他（範本庫沒有的產品，自行輸入）' })}
+          <div class="hint">選擇範本庫的產品，會自動帶入介紹，並依客戶訂購的資料庫判斷是否已購買</div></div>
         <div class="field"><span class="label">客戶狀態</span><div class="seg" style="align-self:flex-start">
           <label><input type="radio" name="pOwned" value="0" ${p.owned ? '' : 'checked'}><span>尚未購買</span></label>
           <label><input type="radio" name="pOwned" value="1" ${p.owned ? 'checked' : ''}><span>已購買</span></label></div></div>
         <div class="field"><label>一句話介紹</label><textarea class="input" id="pIntro" maxlength="200" style="min-height:70px" placeholder="例：全球臨床醫師最信賴的實證醫學工具">${esc(p.intro)}</textarea></div>
         <div class="field"><label>產品連結（選填）</label><input class="input" id="pUrl" maxlength="500" value="${esc(p.url)}" placeholder="https://…"></div>`,
+      onOpen: (m) => bindProductSelect($('#pNameBox', m), async (name) => {
+        const g = products.find((x) => x.name === name);
+        if (g && !$('#pIntro', m).value.trim() && g.intro) $('#pIntro', m).value = g.intro;
+        const cid = F('clientId').value;
+        const owned = cid ? await cachedApi('clientDbs.list', { clientId: cid }).catch(() => []) : [];
+        const k = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        if (name && owned.length) $(`input[name=pOwned][value="${owned.some((c) => k(c.dbName) === k(name)) ? 1 : 0}"]`, m).checked = true;
+      }),
       actions: [
         ...(isNew ? [] : [{ label: '刪除', kind: 'danger', value: 'del' }]),
         { label: '取消', kind: 'ghost', value: null },
         { label: '完成', kind: 'primary', onClick: (m) => {
-          const name = $('#pName', m).value.trim();
+          const name = readProduct($('#pNameBox', m));
           const url = $('#pUrl', m).value.trim();
-          if (!name) { toastErr('請填寫產品名稱'); return false; }
+          if (!name) { toastErr('請選擇或填寫產品'); return false; }
           if (url && !/^https?:\/\//i.test(url)) { toastErr('產品連結要以 http:// 或 https:// 開頭'); return false; }
           return { name, url, intro: $('#pIntro', m).value.trim(), owned: $('input[name=pOwned]:checked', m).value === '1' };
         } }

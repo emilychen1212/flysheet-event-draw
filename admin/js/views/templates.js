@@ -13,16 +13,15 @@ export const VERIFY = {
   quiz: { label: '答題自動判定（第二版）', short: '答題', cls: 'yellow' }
 };
 
-export function templateForm(t, dbNames) {
+export function templateForm(t, products) {
   return modal({
     title: t && t.templateId ? '編輯任務卡範本' : '新增任務卡範本',
     width: 600,
     body: `
       <div class="form-grid">
-        <div class="field"><label>資料庫名稱<span class="req">*</span></label>
-          <input class="input" id="tDb" list="tDbList" maxlength="60" value="${esc(t ? t.dbName : '')}" placeholder="例：UpToDate">
-          <datalist id="tDbList">${dbNames.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-          <div class="hint">和客戶「訂購的資料庫」名稱相同（不分大小寫）就會自動對應</div></div>
+        <div class="field" id="tDbBox"><label>產品<span class="req">*</span></label>
+          ${productSelectHtml(t ? t.dbName : '', products, { allowOther: true, otherLabel: '＋ 新產品（自行輸入）' })}
+          <div class="hint">選現有產品，或新增一個產品名稱；客戶「訂購的資料庫」、推廣產品都會用這份產品清單</div></div>
         <div class="field"><label>驗證方式</label><select class="input" id="tVerify">
           <option value="staff_pin">${VERIFY.staff_pin.label}</option><option value="self_check">${VERIFY.self_check.label}</option></select></div>
         <div class="field span-2"><label>任務標題<span class="req">*</span></label><input class="input" id="tTitle" maxlength="100" value="${esc(t ? t.title : '')}" placeholder="例：和工作人員一起完成一次臨床問題搜尋"></div>
@@ -32,11 +31,11 @@ export function templateForm(t, dbNames) {
         <div class="field"><label>預設連結</label><input class="input" id="tUrl" maxlength="500" value="${esc(t ? t.defaultUrl : '')}" placeholder="https://…"></div>
       </div>
       <div class="hint">連結優先順序：活動覆寫 ＞ 客戶的該校連結 ＞ 這裡的預設連結</div>`,
-    onOpen: (m) => { $('#tVerify', m).value = t && t.verifyMethod === 'self_check' ? 'self_check' : 'staff_pin'; },
+    onOpen: (m) => { $('#tVerify', m).value = t && t.verifyMethod === 'self_check' ? 'self_check' : 'staff_pin'; bindProductSelect($('#tDbBox', m)); },
     actions: [{ label: '取消', kind: 'ghost', value: null }, {
       label: '儲存', kind: 'primary', onClick: (m) => api('templates.save', {
         templateId: t && t.templateId ? t.templateId : '',
-        dbName: $('#tDb', m).value, title: $('#tTitle', m).value, description: $('#tDesc', m).value, dbIntro: $('#tIntro', m).value,
+        dbName: readProduct($('#tDbBox', m)), title: $('#tTitle', m).value, description: $('#tDesc', m).value, dbIntro: $('#tIntro', m).value,
         actionText: $('#tAction', m).value, defaultUrl: $('#tUrl', m).value, verifyMethod: $('#tVerify', m).value
       })
     }]
@@ -71,6 +70,46 @@ export function productCatalog(tpls, quests, extraNames = []) {
   quests.forEach((q) => { const g = get(questDbName(q)); g.quests.push(q); if (!g.intro && q.resource) g.intro = q.resource; });
   const first = new Set(extraNames.map(pkey));
   return [...map.values()].sort((a, b) => (first.has(b.key) - first.has(a.key)) || a.name.localeCompare(b.name, 'zh-Hant'));
+}
+
+/* ---------- 產品選單（範本庫的產品名稱標準化） ---------- */
+const OTHER = '__other__';
+
+/** 範本庫裡的產品（有任務卡範本或答題挑戰的） */
+export async function loadProducts() {
+  const [tpls, quests] = await Promise.all([cachedApi('templates.list').catch(() => []), loadQuests()]);
+  return productCatalog(tpls, quests).filter((g) => g.templates.length || g.quests.length);
+}
+
+/**
+ * 產品下拉選單。value 不在範本庫時：allowOther → 選「其他」並帶入文字；否則多一個「（範本庫沒有）」選項，避免舊資料消失。
+ * 讀值用 readProduct(容器)，記得呼叫 bindProductSelect(容器) 切換「其他」輸入框。
+ */
+export function productSelectHtml(value, products, { allowOther = false, otherLabel = '其他（自行輸入）', dis = '', id = '' } = {}) {
+  const v = String(value || '').trim();
+  const hit = products.find((g) => pkey(g.name) === pkey(v));
+  const isOther = !!v && !hit && allowOther;
+  const legacy = !!v && !hit && !allowOther;
+  return `<span class="psel"><select class="input" data-k="product" ${id ? `id="${id}"` : ''} ${dis}>
+      <option value="">請選擇產品</option>
+      ${products.map((g) => `<option value="${esc(g.name)}" ${hit === g ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+      ${legacy ? `<option value="${esc(v)}" selected>${esc(v)}（範本庫沒有這個產品）</option>` : ''}
+      ${allowOther ? `<option value="${OTHER}" ${isOther ? 'selected' : ''}>${esc(otherLabel)}</option>` : ''}
+    </select>
+    ${allowOther ? `<input class="input" data-k="productOther" maxlength="60" value="${isOther ? esc(v) : ''}" placeholder="輸入產品名稱" ${isOther ? '' : 'hidden'} ${dis}>` : ''}</span>`;
+}
+export function readProduct(box) {
+  const sel = box.querySelector('[data-k=product]');
+  if (!sel) return '';
+  return (sel.value === OTHER ? (box.querySelector('[data-k=productOther]') || {}).value || '' : sel.value).trim();
+}
+export function bindProductSelect(box, onChange) {
+  box.addEventListener('change', (e) => {
+    if (e.target.dataset.k !== 'product') return;
+    const other = e.target.closest('.psel').querySelector('[data-k=productOther]');
+    if (other) { other.hidden = e.target.value !== OTHER; if (!other.hidden) other.focus(); }
+    if (onChange) onChange(e.target.value === OTHER ? '' : e.target.value, e.target);
+  });
 }
 
 /** 把一張任務卡加進某個活動（範本庫用）。item: { kind: 'tpl'|'quest', data } */
@@ -127,7 +166,7 @@ async function copyText(text) {
 export async function render(root, _p, app) {
   const [list, quests] = await Promise.all([cachedApi('templates.list'), loadQuests()]);
   const products = productCatalog(list, quests);
-  const dbNames = [...new Set(products.map((g) => g.name))];
+  const dbNames = products;   // 範本表單的產品選單
 
   const tplRow = (t) => `<div class="tpl">
     <div class="tpl-main"><b><span class="badge ${VERIFY[t.verifyMethod]?.cls || ''}">📋 任務卡</span> ${esc(t.title)}</b>

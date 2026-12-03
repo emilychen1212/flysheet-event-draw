@@ -764,3 +764,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .task-prod-items .hd { width: 100%; font-weight: 700; font-size: 13px; color: var(--navy-800); }
 .task-prod-items .qrow { display: inline-flex; align-items: center; gap: 6px; }
 .tpl.quest { background: #fffaf5; }
+
+.psel { display: grid; gap: 6px; min-width: 0; }
+.psel select { width: 100%; }
