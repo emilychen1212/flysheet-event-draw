@@ -7,6 +7,14 @@ import { $, esc, ICON, toast, toastErr, modal } from '../ui.js';
 import { VERIFY } from './templates.js';
 
 const key = (n) => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const hasPinMethod = (v) => v === 'staff_pin' || v === 'quest';
+
+/** 答題挑戰的題庫清單（repo 裡的 quests/index.json） */
+let questList = null;
+export function loadQuests() {
+  if (!questList) questList = fetch('../quests/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  return questList;
+}
 
 export function tasksSectionHtml(ev, dis, num) {
   return `<section class="card" id="s-task">
@@ -45,6 +53,8 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
   const tasks = (ev.tasks || []).map((t) => ({ ...t, pin: '' }));
   let tpls = [];
   let cdbs = [];
+  const quests = await loadQuests();
+  const questName = (id) => (quests.find((q) => q.questId === id) || {}).title || id || '（未選題庫）';
 
   const sync = () => {
     const isOn = F('taskOn').checked;
@@ -69,7 +79,7 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
 
   const linkOf = (t) => t.url || t.clientUrl || t.templateUrl || '';
   const inherited = (t) => t.url ? '' : (t.clientUrl ? `留空＝沿用該校連結：${t.clientUrl}` : t.templateUrl ? `留空＝沿用範本預設連結：${t.templateUrl}` : '還沒有連結');
-  const pinStatus = (t) => t.verifyMethod !== 'staff_pin' ? '' : (t.pin || t.hasPin) ? `🔐 PIN ${t.pin ? '已更新' : '已設定'}` : '<span class="warn-t">⚠ 尚未設定 PIN</span>';
+  const pinStatus = (t) => !hasPinMethod(t.verifyMethod) ? '' : (t.pin || t.hasPin) ? `🔐 PIN ${t.pin ? '已更新' : '已設定'}` : '<span class="warn-t">⚠ 尚未設定 PIN</span>';
 
   const draw = () => {
     $('#taskList', root).innerHTML = tasks.map((t, i) => `<article class="mcard tcard ${t.required ? 'req' : ''}" data-i="${i}" ${ro ? '' : 'tabindex="0" role="button" aria-label="編輯 ' + esc(t.title) + '"'}>
@@ -79,8 +89,10 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
             <button type="button" class="mc-edit" data-edit title="編輯">${ICON.edit}</button></span>`}</div>
         <div class="mc-name">${esc(t.title)}</div>
         ${t.description ? `<div class="mc-desc">${esc(t.description)}</div>` : ''}
-        <div class="mc-link ${linkOf(t) ? '' : 'none'}">${esc(t.actionText || '前往 ' + t.dbName)} ↗</div>
-        <div class="mc-meta">${VERIFY[t.verifyMethod]?.short || ''}${t.verifyMethod === 'staff_pin' ? '・' + pinStatus(t) : ''}</div>
+        ${t.verifyMethod === 'quest' ? `<div class="mc-link">🧩 題庫：${esc(questName(t.questId))}</div>`
+          : `<div class="mc-link ${linkOf(t) ? '' : 'none'}">${esc(t.actionText || '前往 ' + t.dbName)} ↗</div>`}
+        <div class="mc-meta">${VERIFY[t.verifyMethod]?.short || ''}${hasPinMethod(t.verifyMethod) ? '・' + pinStatus(t) : ''}
+          ${t.verifyMethod === 'quest' && t.questId ? `・<a href="../quest/?preview=${encodeURIComponent(t.questId)}" target="_blank" rel="noopener" data-preview>試玩 ↗</a>` : ''}</div>
       </article>`).join('') || '<div class="muted small">還沒有加入任務卡</div>';
     sync();
   };
@@ -98,15 +110,29 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
             <label><input type="radio" name="eReq" value="0" ${t.required ? '' : 'checked'}><span>選做</span></label></div></div>
           <div class="field"><label>驗證方式</label><select class="input" id="eVerify">
             <option value="staff_pin" ${t.verifyMethod === 'staff_pin' ? 'selected' : ''}>${VERIFY.staff_pin.label}</option>
-            <option value="self_check" ${t.verifyMethod === 'self_check' ? 'selected' : ''}>${VERIFY.self_check.label}</option></select></div>
-          <div class="field" id="ePinBox"><label>核銷 PIN（4 位數）</label><input class="input pin" id="ePin" inputmode="numeric" maxlength="4" value="${esc(t.pin)}" placeholder="${t.hasPin ? '已設定，留空不變' : '例：1234'}" style="width:100%"></div>
-          <div class="field"><label>按鈕文字</label><input class="input" id="eAction" maxlength="30" value="${esc(t.actionText)}" placeholder="前往 ${esc(t.dbName)}"></div>
-          <div class="field span-2"><label>連結</label><input class="input" id="eUrl" maxlength="500" value="${esc(t.url)}" placeholder="https://…"><div class="hint">${esc(inherited(t))}</div></div>
+            <option value="self_check" ${t.verifyMethod === 'self_check' ? 'selected' : ''}>${VERIFY.self_check.label}</option>
+            <option value="quest" ${t.verifyMethod === 'quest' ? 'selected' : ''}>${VERIFY.quest.label}</option></select></div>
+          <div class="field span-2" id="eQuestBox"><label>題庫</label><div class="row" style="gap:8px;flex-wrap:nowrap">
+            <select class="input" id="eQuest" style="flex:1">${quests.map((q) => `<option value="${esc(q.questId)}" ${q.questId === t.questId ? 'selected' : ''}>${esc(q.title)}（${esc(q.questId)}）</option>`).join('') || '<option value="">quests/index.json 沒有題庫</option>'}</select>
+            <a class="btn sm" id="eQuestPreview" target="_blank" rel="noopener">試玩 ↗</a></div>
+            <div class="hint">參加者按任務卡的「開始挑戰」進入答題頁；完成後由工作人員在參加者手機輸入 PIN 確認，任務就完成了。</div></div>
+          <div class="field" id="ePinBox"><label id="ePinLbl">核銷 PIN（4 位數）</label><input class="input pin" id="ePin" inputmode="numeric" maxlength="6" value="${esc(t.pin)}" placeholder="${t.hasPin ? '已設定，留空不變' : '例：1234'}" style="width:100%"></div>
+          <div class="field" id="eActionBox"><label>按鈕文字</label><input class="input" id="eAction" maxlength="30" value="${esc(t.actionText)}" placeholder="前往 ${esc(t.dbName)}"></div>
+          <div class="field span-2" id="eUrlBox"><label>連結</label><input class="input" id="eUrl" maxlength="500" value="${esc(t.url)}" placeholder="https://…"><div class="hint">${esc(inherited(t))}</div></div>
         </div>`,
       onOpen: (m) => {
-        const sync2 = () => { $('#ePinBox', m).hidden = $('#eVerify', m).value !== 'staff_pin'; };
+        const sync2 = () => {
+          const v = $('#eVerify', m).value;
+          $('#ePinBox', m).hidden = !hasPinMethod(v);
+          $('#eQuestBox', m).hidden = v !== 'quest';
+          $('#eActionBox', m).hidden = $('#eUrlBox', m).hidden = v === 'quest';
+          $('#ePinLbl', m).textContent = v === 'quest' ? '工作人員確認 PIN（4～6 位數）' : '核銷 PIN（4 位數）';
+          $('#ePin', m).value = $('#ePin', m).value.slice(0, v === 'quest' ? 6 : 4);
+          $('#eQuestPreview', m).href = '../quest/?preview=' + encodeURIComponent($('#eQuest', m).value);
+        };
         $('#eVerify', m).addEventListener('change', sync2);
-        $('#ePin', m).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+        $('#eQuest', m).addEventListener('change', sync2);
+        $('#ePin', m).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, $('#eVerify', m).value === 'quest' ? 6 : 4); });
         sync2();
       },
       actions: [
@@ -121,8 +147,12 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
           if (url && !/^https?:\/\//i.test(url)) { toastErr('連結要以 http:// 或 https:// 開頭'); return false; }
           if (verify === 'staff_pin' && pin && !/^\d{4}$/.test(pin)) { toastErr('PIN 要是 4 位數字'); return false; }
           if (verify === 'staff_pin' && !pin && !t.hasPin) { toastErr('工作人員核銷的任務要設定 4 位數 PIN'); return false; }
+          const questId = verify === 'quest' ? $('#eQuest', m).value : '';
+          if (verify === 'quest' && !questId) { toastErr('請選擇題庫'); return false; }
+          if (verify === 'quest' && pin && !/^\d{4,6}$/.test(pin)) { toastErr('PIN 要是 4～6 位數字'); return false; }
+          if (verify === 'quest' && !pin && !t.hasPin) { toastErr('答題挑戰要設定工作人員確認用的 PIN（4～6 位數）'); return false; }
           return { title, description: $('#eDesc', m).value.trim(), required: $('input[name=eReq]:checked', m).value === '1',
-            verifyMethod: verify, pin: verify === 'staff_pin' ? pin : '', actionText: $('#eAction', m).value.trim(), url };
+            verifyMethod: verify, pin: hasPinMethod(verify) ? pin : '', actionText: $('#eAction', m).value.trim(), url, questId };
         } }
       ]
     });
@@ -142,6 +172,10 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
     box.innerHTML = cdbs.map((c) => `<div class="db"><b>${esc(c.dbName)}</b>
       ${(byDb[key(c.dbName)] || []).map((t) => tplBtn(t)).join('') || '<span class="muted">範本庫沒有這個資料庫的範本</span>'}</div>`).join('') ||
       `<div class="muted small">這個客戶還沒設定「訂購的資料庫」，可以到<a href="#/clients/${esc(F('clientId').value)}">客戶頁</a>設定，或用右上「從其他資料庫的範本加入」。</div>`;
+    if (quests.length) {
+      box.insertAdjacentHTML('beforeend', `<div class="db"><b>🧩 答題挑戰</b>${quests.map((q) => `<button type="button" class="btn sm" data-quest="${esc(q.questId)}">${ICON.plus}${esc(q.title)}</button>
+        <a class="small" href="../quest/?preview=${encodeURIComponent(q.questId)}" target="_blank" rel="noopener">試玩 ↗</a>`).join('')}</div>`);
+    }
     const others = tpls.filter((t) => !used.has(key(t.dbName)));
     $('#otherTpl', root).innerHTML = others.length ? `<details class="pop"><summary class="btn sm">${ICON.plus}從其他資料庫的範本加入（${others.length}）</summary>
       <div class="pop-box">${others.map((t) => tplBtn(t, true)).join('')}</div></details>` : '';
@@ -170,6 +204,19 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
     sync();
   });
   $('#taskBox', root).addEventListener('click', (e) => {
+    if (e.target.closest('[data-preview]')) return;   // 試玩連結：開新分頁，不要打開編輯視窗
+    const addQ = e.target.closest('[data-quest]');
+    if (addQ) {
+      const q = quests.find((x) => x.questId === addQ.dataset.quest);
+      tasks.push({ eventTaskId: '', templateId: '', dbName: q.dbName || q.resource || '答題挑戰', title: q.title, description: q.subtitle || '',
+        dbIntro: q.resource || '', actionText: '', url: '', verifyMethod: 'quest', questId: q.questId, pin: '', hasPin: false, required: true,
+        clientUrl: '', templateUrl: '' });
+      if (!F('taskOn').checked) F('taskOn').checked = true;
+      draw(); markDirty();
+      editTask(tasks.length - 1);
+      toast(`已加入「${q.title}」，請設定工作人員 PIN`);
+      return;
+    }
     const add = e.target.closest('[data-add]');
     if (add) {
       const t = tpls.find((x) => x.templateId === add.dataset.add);
@@ -202,7 +249,7 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
     const v = $('#pinAll', root).value.trim();
     if (!/^\d{4}$/.test(v)) return toastErr('PIN 要是 4 位數字');
     let n = 0;
-    tasks.forEach((t) => { if (t.verifyMethod === 'staff_pin') { t.pin = v; n++; } });
+    tasks.forEach((t) => { if (hasPinMethod(t.verifyMethod)) { t.pin = v; n++; } });
     draw(); markDirty();
     toast(n ? `已套用到 ${n} 個任務，記得儲存` : '目前沒有工作人員核銷的任務');
   });
@@ -214,7 +261,8 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
       taskMinOptional: F('taskMinOptional').value,
       tasks: tasks.map((t) => ({
         eventTaskId: t.eventTaskId || '', templateId: t.templateId || '', dbName: t.dbName, title: t.title, description: t.description,
-        dbIntro: t.dbIntro, actionText: t.actionText, url: t.url, verifyMethod: t.verifyMethod, pin: t.pin, required: !!t.required
+        dbIntro: t.dbIntro, actionText: t.actionText, url: t.url, verifyMethod: t.verifyMethod, pin: t.pin, required: !!t.required,
+        questId: t.verifyMethod === 'quest' ? t.questId || '' : ''
       }))
     }),
     validate: (regMode) => {
@@ -227,6 +275,8 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
       if (n > tasks.length - req) return [`選做任務只有 ${tasks.length - req} 個，「選做任務至少要完成幾個」不能填 ${n}`];
       const bad = tasks.find((t) => t.verifyMethod === 'staff_pin' && !t.pin && !t.hasPin);
       if (bad) return [`「${bad.title}」是工作人員核銷，請設定 4 位數 PIN`];
+      const badQ = tasks.find((t) => t.verifyMethod === 'quest' && ((!t.pin && !t.hasPin) || !t.questId));
+      if (badQ) return [`「${badQ.title}」是答題挑戰，請選題庫並設定工作人員 PIN`];
       return null;
     }
   };

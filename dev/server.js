@@ -77,6 +77,16 @@ if (process.env.SEED !== '0') {
       prizes: [{ label: '頭獎', name: '保溫杯', quantity: 5, isSpecial: true }, { label: '精美好禮', name: '帆布袋', quantity: 30 }, { name: '再接再厲', quantity: 20, isLose: true }],
       tasks: [tk('UpToDate', { required: true }), tk('JoVE'), tk('Acland', { verifyMethod: 'self_check', pin: '' }), tk('HST')] }, sales);
   }
+  // 答題挑戰示範：北醫雙和醫院 Sanford，工作人員 PIN 2468
+  {
+    const shh = call('clients.save', { name: '北醫雙和醫院', type: '醫院' }, sales);
+    call('events.save', { event: { eventCode: 'SHH1204', clientId: shh.clientId, title: 'Sanford 臨床檢索挑戰', subtitle: '完成 Sanford 任務就能抽獎！',
+      clientDisplayName: '北醫雙和醫院 × 飛資得', startAt: '2026-11-01T09:00', endAt: '2026-12-31T17:00', status: 'active', gameType: 'wheel',
+      drawMode: 'self', regMode: 'before', dailyLimit: 1, taskMode: 'cards', taskMinOptional: 0 },
+      prizes: [{ label: '頭獎', name: '保溫杯', quantity: 5, isSpecial: true }, { name: '帆布袋', quantity: 30 }, { name: '再接再厲', quantity: 20, isLose: true }],
+      tasks: [{ dbName: 'Sanford', title: 'Sanford 臨床檢索挑戰', description: '用 Sanford Guide 查出答案，完成 3 題就能抽獎！', dbIntro: 'Sanford Guide Collection',
+        verifyMethod: 'quest', questId: 'sanford-clinical-2026', pin: '2468', required: true }] }, sales);
+  }
   // PM 帳號，並指派為 EBM27 的協作人員
   call('users.save', { email: 'pm@example.com', name: '陳 PM', role: 'pm', status: 'active' }, admin);
   const pmId = call('users.options', {}, admin).find((u) => u.email === 'pm@example.com').userId;

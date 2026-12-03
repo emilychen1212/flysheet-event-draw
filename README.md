@@ -45,6 +45,25 @@
    - 連結優先順序：活動覆寫 ＞ 客戶的該校連結 ＞ 範本預設連結。
 4. 現場：參加者登記 → 選資料庫 → 完成任務（工作人員在參加者手機上輸入 PIN；同一任務連續錯 5 次會鎖 1 分鐘）→ 達到門檻出現「開始抽獎」。重新整理不會掉進度。
 
+### 答題挑戰（任務卡的一種驗證方式）
+
+參加者從任務卡按「開始挑戰」進入獨立的挑戰頁 `/quest/`，選身分、到資料庫查答案作答，完成後由工作人員在參加者手機輸入 PIN 確認，回到活動頁任務就自動完成、可以抽獎（每日次數照活動設定）。
+
+- **題庫**放在 repo 的 `quests/` 資料夾：每個挑戰一個 JSON（例：`quests/sanford-clinical-2026.json`），並登記在 `quests/index.json`，後台的題庫下拉選單讀的就是這份清單。之後新增 JoVE、UpToDate 等挑戰，照同樣格式加檔案、推上 GitHub 即可，不用重新部署 Apps Script。
+- 題庫內容：`cases`（案例卡）、`roles`（身分、各身分的題號、`matchIdentity` 對應登記表的身分用來預選）、`questions`（題目、四個選項、`hint` 檢索提示、`explain` 解說、`answer`）、`staffCheck`（給工作人員看的檢查提醒）、`masterRule`（挑戰達人門檻）。`answer` 是 base64(`題號:選項`)，例如 `K1:c` → `SzE6Yw==`，只是避免一眼看到答案。
+- 規則：答錯不顯示正確答案，會自動打開檢索提示請對方再查；全部答對才算完成。**只要完成＋工作人員 PIN 確認就能抽獎**。🏆 挑戰達人＝第一次就答對的題數達到 `masterRule`（Sanford 是 2 題，可用提示、不限時間），只是徽章，給現場加碼用。
+- 作答進度存在手機（localStorage），切去 Sanford 查資料再回來不會消失。同一位參加者、同一任務只有一筆作答紀錄；工作人員 PIN 同一 Email 5 分鐘內錯 5 次會鎖 5 分鐘。
+- 設定方式：活動編輯頁「體驗任務」→「加入任務卡」最下方的「🧩 答題挑戰」→ 點題庫按鈕 → 設定工作人員 PIN（4～6 位數）→ 儲存。卡片和編輯視窗都有「試玩 ↗」（`/quest/?preview=題庫代碼`，不連後端、PIN 不檢查）。
+- 報表：「答題挑戰」區塊有完成作答、已確認、平均時間、挑戰達人、用提示人數、身分分布、各題答錯次數與第一次答對率；Excel 多一個「任務紀錄」工作表。
+
+**範例：北醫雙和 Sanford 臨床檢索挑戰（SHH1204）**
+
+1. 客戶：北醫雙和醫院（類型：醫院）。
+2. 新增活動：活動代碼 `SHH1204`、主標題「Sanford 臨床檢索挑戰」、日期 2026-12-04、抽獎方式「自助掃碼」。
+3. 登記設定：先登記再抽、每日 1 次。
+4. 體驗任務：打開「使用體驗任務」→ 加入「🧩 答題挑戰：Sanford 臨床檢索挑戰」（預設必做）→ 設工作人員 PIN → 「選做任務至少要完成」填 0。
+5. 開測試模式用手機跑一次 → 清除測試資料 → 關閉測試模式、狀態改「進行中」。
+
 ### 現場使用小提醒
 
 - 活動開始前：把「活動狀態」改成「進行中」，並**關閉測試模式**；測試時抽走的獎品可以按「清除測試資料」還原。
@@ -91,6 +110,7 @@
 | `Leads.gs` | 潛在客戶名單 |
 | `Reports.gs` | 成果報表 |
 | `Tasks.gs` | 體驗任務（範本、客戶資料庫、活動任務、PIN 核銷、抽獎資格） |
+| `Quest.gs` | 答題挑戰（作答紀錄、工作人員 PIN 確認、挑戰統計） |
 
 操作方式：
 
@@ -280,7 +300,7 @@ cd .deploy && clasp push -f && clasp update-deployment <部署 ID>
 
 ## 五、開發者備註
 
-- 本機測試（不需要 Google 帳號）：`node dev/server.js` → 前台 `http://localhost:8770/play/?event=EBM27`（自助＋先登記）、`BOOTH1`（攤位＋不登記）、`AFTER1`（攤位＋中獎後登記）、`SCR1`／`SLOT1`／`GACHA1`（三款遊戲）；遊戲試玩 `http://localhost:8770/play/?preview=wheel`；後台 `http://localhost:8770/admin/`（管理者 admin@example.com、業務 sales@example.com，會先建好示範資料；`SEED=0` 不建）；API 測試台 `http://localhost:8770/dev/api-test.html`。資料只存在記憶體。
+- 本機測試（不需要 Google 帳號）：`node dev/server.js` → 前台 `http://localhost:8770/play/?event=EBM27`（自助＋先登記）、`BOOTH1`（攤位＋不登記）、`AFTER1`（攤位＋中獎後登記）、`SCR1`／`SLOT1`／`GACHA1`（三款遊戲）、`NTHU`（體驗任務，PIN 1234）、`SHH1204`（Sanford 答題挑戰，PIN 2468）；題庫試玩 `http://localhost:8770/quest/?preview=sanford-clinical-2026`；遊戲試玩 `http://localhost:8770/play/?preview=wheel`；後台 `http://localhost:8770/admin/`（管理者 admin@example.com、業務 sales@example.com，會先建好示範資料；`SEED=0` 不建）；API 測試台 `http://localhost:8770/dev/api-test.html`。資料只存在記憶體。
 - 後端自我測試：`node dev/selftest.js`（權限、協作人員、每日次數、測試資料清除、獎池不超抽、報表、推廣表單規則等驗收項目）。
 - 遊戲模組放在 `play/games/`，共同介面：`init(container, prizes, theme)`、`start()`、`play(resultPrize) → Promise`、`cancel()`、`reset()`、`destroy()`；新增遊戲時照這個介面寫一個檔案，並在 `admin/js/ui.js` 的 `GAMES` 與 `gas/Events.gs` 的 `GAME_TYPES` 加上代號。抽抽樂的人物圖在 `play/games/chouchou/`，直接覆蓋 PNG 即可換圖。
 - API 格式：POST、`Content-Type: text/plain`，body `{action, token, payload}`，回傳 `{ok, data, error, code}`。所有 action 列在 `gas/Code.gs` 的 `routes_()`。

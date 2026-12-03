@@ -674,7 +674,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .etask .order button { border: 0; background: none; color: var(--gray-500); cursor: pointer; font-size: 11px; line-height: 1; padding: 1px 4px; }
 .etask .pin { width: 110px; font-family: var(--font-mono); letter-spacing: .3em; text-align: center; }
 .task-list { display: grid; gap: 10px; }
-.rtask-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 8px; }
+.rtask-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 8px; }
 .rtask-stats .stat { background: var(--gray-50); border-radius: 12px; padding: 12px 14px; }
 .rsub { font-size: 14px; color: var(--navy-800); margin: 18px 0 8px; }
 .task-rule { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--navy-50); border: 1px solid var(--navy-100); color: var(--navy-800); font-size: 14px; }

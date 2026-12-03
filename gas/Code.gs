@@ -53,6 +53,9 @@ function routes_() {
     'public.taskState': { pub: true, fn: apiPublicTaskState_ },
     'public.selectDbs': { pub: true, fn: apiPublicSelectDbs_ },
     'public.completeTask': { pub: true, fn: apiPublicCompleteTask_ },
+    'public.questState': { pub: true, fn: apiPublicQuestState_ },
+    'public.questSubmit': { pub: true, fn: apiPublicQuestSubmit_ },
+    'public.questVerify': { pub: true, fn: apiPublicQuestVerify_ },
 
     // 報表
     'reports.get': { fn: apiReportsGet_ },

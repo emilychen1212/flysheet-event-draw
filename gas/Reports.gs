@@ -96,6 +96,7 @@ function apiReportsGet_(p, user) {
       desktop: draws.filter(function (d) { return d.deviceType !== 'mobile'; }).length
     },
     tasks: taskReport_(ev, people),
+    quests: questReport_(ev, people),
     generatedAt: now_()
   };
 }
@@ -169,6 +170,7 @@ function apiReportsDetail_(p, user) {
         identity: identityOf(x), wantsProductInfo: x.wantsProductInfo, answers: answers,
         drawCount: (won[x.participantId] || []).length, prizesWon: (won[x.participantId] || []).filter(String).join('、') };
     }),
+    quests: questDetail_(ev, byId),
     leads: where_('Leads', mine).sort(function (a, b) { return a.createdAt < b.createdAt ? -1 : 1; }).map(function (l) {
       return { createdAt: l.createdAt, type: l.type, productName: l.productName, productOwned: l.productOwned, message: l.message,
         name: l.name, organization: l.organization, email: l.email, phone: l.phone, note: l.note };

@@ -7,8 +7,9 @@
  * 連結優先順序：活動覆寫 > 客戶層連結 > 範本預設連結
  */
 
-var VERIFY_METHODS = ['staff_pin', 'self_check', 'quiz'];
-var VERIFY_ENABLED = ['staff_pin', 'self_check'];   // quiz 第二版才開放
+var VERIFY_METHODS = ['staff_pin', 'self_check', 'quest', 'quiz'];
+var VERIFY_ENABLED = ['staff_pin', 'self_check'];   // 範本可用的驗證方式（quiz 第二版才開放）
+var EVENT_VERIFY = ['staff_pin', 'self_check', 'quest']; // 活動任務卡可用的（quest＝答題挑戰，見 Quest.gs）
 // cards＝依任務卡的必做／選做判斷（目前唯一的模式）；any、required_plus 是舊活動的設定，照下方規則相容
 var TASK_MODES = ['none', 'cards', 'any', 'required_plus'];
 var PIN_MAX_FAILS = 5;            // 同一位參加者、同一任務連續輸錯次數
@@ -174,7 +175,7 @@ function linkContext_(ev) {
 function eventTasksAdminOut_(ev) {
   var ctx = linkContext_(ev);
   return eventTasksOf_(ev.eventId).map(function (t) {
-    var o = pick_(t, ['eventTaskId', 'templateId', 'dbName', 'title', 'description', 'dbIntro', 'actionText', 'url', 'verifyMethod', 'required', 'sortOrder']);
+    var o = pick_(t, ['eventTaskId', 'templateId', 'dbName', 'title', 'description', 'dbIntro', 'actionText', 'url', 'verifyMethod', 'required', 'sortOrder', 'questId']);
     o.hasPin = !!t.pinHash;
     var c = ctx.cdbMap[dbKey_(t.dbName)];
     var tp = t.templateId && ctx.tplMap[t.templateId];
@@ -191,7 +192,7 @@ function eventTasksPublicOut_(ev) {
     return {
       eventTaskId: t.eventTaskId, dbName: t.dbName, title: t.title, description: t.description, dbIntro: t.dbIntro,
       actionText: t.actionText || ('前往 ' + t.dbName), url: resolveTaskUrl_(t, ev, ctx.cdbMap, ctx.tplMap),
-      verifyMethod: t.verifyMethod, required: t.required
+      verifyMethod: t.verifyMethod, required: t.required, questId: t.verifyMethod === 'quest' ? t.questId : ''
     };
   });
 }
@@ -209,15 +210,20 @@ function cleanEventTasks_(list, taskMode, taskMinOptional, existingTasks) {
     var dbName = str_(x.dbName, 60);
     if (!title) throw appError_('第 ' + (i + 1) + ' 個任務沒有標題');
     if (!dbName) throw appError_('「' + title + '」沒有資料庫名稱');
-    var verify = oneOf_(x.verifyMethod, VERIFY_ENABLED, 'staff_pin');
+    var verify = oneOf_(x.verifyMethod, EVENT_VERIFY, 'staff_pin');
     var pin = String(x.pin || '').trim();
-    if (pin && !/^\d{4}$/.test(pin)) throw appError_('「' + title + '」的 PIN 要是 4 位數字');
+    var questId = verify === 'quest' ? str_(x.questId, 60) : '';
+    if (verify === 'quest' && !/^[a-z0-9-]{1,60}$/.test(questId)) throw appError_('「' + title + '」是答題挑戰，請選擇題庫');
+    if (verify === 'quest') {
+      if (pin && !/^\d{4,6}$/.test(pin)) throw appError_('「' + title + '」的工作人員 PIN 要是 4～6 位數字');
+    } else if (pin && !/^\d{4}$/.test(pin)) throw appError_('「' + title + '」的 PIN 要是 4 位數字');
     var old = x.eventTaskId && oldById[x.eventTaskId];
     if (verify === 'staff_pin' && !pin && !(old && old.pinHash)) throw appError_('「' + title + '」是工作人員核銷，請設定 4 位數 PIN');
+    if (verify === 'quest' && !pin && !(old && old.pinHash)) throw appError_('「' + title + '」是答題挑戰，請設定工作人員確認用的 PIN（4～6 位數字）');
     return {
       eventTaskId: old ? old.eventTaskId : '', templateId: str_(x.templateId, 20), dbName: dbName, title: title,
       description: str_(x.description, 500), dbIntro: str_(x.dbIntro, 300), actionText: str_(x.actionText, 30),
-      url: cleanUrl_(x.url), verifyMethod: verify, pin: pin, required: bool_(x.required), sortOrder: i + 1,
+      url: cleanUrl_(x.url), verifyMethod: verify, pin: pin, required: bool_(x.required), sortOrder: i + 1, questId: questId,
       keepPin: old ? old.pinHash : ''
     };
   });
@@ -239,7 +245,7 @@ function syncEventTasks_(eventId, tasks) {
     var data = {
       eventId: eventId, templateId: x.templateId, dbName: x.dbName, title: x.title, description: x.description,
       dbIntro: x.dbIntro, actionText: x.actionText, url: x.url, verifyMethod: x.verifyMethod,
-      required: x.required, sortOrder: x.sortOrder, quizJson: null
+      required: x.required, sortOrder: x.sortOrder, quizJson: null, questId: x.questId
     };
     if (x.eventTaskId) {
       keep[x.eventTaskId] = 1;
@@ -259,7 +265,7 @@ function copyEventTasks_(fromEventId, toEventId) {
     insert_('EventTasks', {
       eventId: toEventId, templateId: t.templateId, dbName: t.dbName, title: t.title, description: t.description,
       dbIntro: t.dbIntro, actionText: t.actionText, url: t.url, verifyMethod: t.verifyMethod, pinHash: t.pinHash,
-      required: t.required, sortOrder: t.sortOrder, quizJson: t.quizJson
+      required: t.required, sortOrder: t.sortOrder, quizJson: t.quizJson, questId: t.questId
     });
   });
 }
@@ -323,7 +329,7 @@ function taskStateOut_(ev, person) {
     participantId: person.participantId,
     selectedDbs: person.selectedDbs || null,
     progress: prog,
-    reg: { name: person.name, email: person.email, phone: person.phone, organization: person.organization }
+    reg: { name: person.name, email: person.email, phone: person.phone, organization: person.organization, identity: person.identity }
   };
   if (prog.eligible) {
     var used = countTodayDraws_(ev.eventId, person.participantId);
@@ -388,6 +394,8 @@ function apiPublicCompleteTask_(p) {
       throw appError_('核銷碼不正確，還可以再試 ' + (PIN_MAX_FAILS - fails) + ' 次', 'PIN_WRONG');
     }
     cacheRemove_(failKey);
+  } else if (task.verifyMethod === 'quest') {
+    throw appError_('這個任務要先完成答題挑戰，再請工作人員在挑戰頁確認');
   } else if (task.verifyMethod !== 'self_check') {
     throw appError_('這個任務的驗證方式還沒開放');
   }

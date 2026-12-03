@@ -5,6 +5,7 @@ import { $, esc, modal, toast, toastErr, confirmBox, emptyHtml, ICON } from '../
 export const VERIFY = {
   staff_pin: { label: '工作人員核銷（PIN）', short: '工作人員核銷', cls: 'navy' },
   self_check: { label: '自行勾選完成', short: '自行勾選', cls: 'green' },
+  quest: { label: '答題挑戰（題庫＋工作人員 PIN）', short: '答題挑戰', cls: 'orange' },
   quiz: { label: '答題自動判定（第二版）', short: '答題', cls: 'yellow' }
 };
 

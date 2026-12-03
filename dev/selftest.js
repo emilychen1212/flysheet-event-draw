@@ -8,7 +8,7 @@ const path = require('path');
 const { FakeSpreadsheet, makeProject } = require('./gas-fakes');
 
 const GAS = path.join(__dirname, '..', 'gas');
-const files = ['Config.gs', 'Utils.gs', 'Db.gs', 'Setup.gs', 'Auth.gs', 'Clients.gs', 'Events.gs', 'Public.gs', 'Leads.gs', 'Reports.gs', 'Tasks.gs', 'Code.gs']
+const files = ['Config.gs', 'Utils.gs', 'Db.gs', 'Setup.gs', 'Auth.gs', 'Clients.gs', 'Events.gs', 'Public.gs', 'Leads.gs', 'Reports.gs', 'Tasks.gs', 'Quest.gs', 'Code.gs']
   .map((f) => path.join(GAS, f));
 const all = fs.readdirSync(GAS).filter((f) => f.endsWith('.gs'));
 all.forEach((f) => { if (!files.some((x) => x.endsWith('/' + f))) throw new Error('selftest 沒載入 ' + f); });
@@ -358,6 +358,77 @@ console.log('\n[體驗任務]');
   const rr = ok('reports.get', { eventId: allReq.event.eventId }, amy.token).tasks;
   check('報表：有必做的資料庫，選做任務分母是全部登記者', rr.tasks.find((t) => t.title === '選做').denominator === 1 && rr.dbs.every((d) => d.selected === 1), rr);
   check('改範本不影響已建立的活動任務', ok('events.get', { eventId: evId }, amy.token).event.tasks.every((t) => t.title !== '改過的標題'));
+}
+
+console.log('\n[答題挑戰（Sanford）]');
+{
+  const qEv = (tasks, extra) => call('events.save', { event: baseEvent('SHH1204', c1.clientId, Object.assign({ regMode: 'before', dailyLimit: 1, taskMode: 'cards', taskMinOptional: 0 }, extra || {})),
+    prizes: [{ name: '筆記本', quantity: 20 }], tasks }, amy.token);
+  const qt = (o) => Object.assign({ dbName: 'Sanford', title: 'Sanford 臨床檢索挑戰', verifyMethod: 'quest', questId: 'sanford-clinical-2026', required: true }, o || {});
+  check('答題挑戰要選題庫', !qEv([qt({ questId: '', pin: '1234' })]).ok);
+  check('答題挑戰要設 PIN', !qEv([qt()]).ok);
+  check('答題挑戰 PIN 要 4～6 位數', !qEv([qt({ pin: '123' })]).ok && !qEv([qt({ pin: '1234567' })]).ok);
+  const qs = qEv([qt({ pin: '246810' })]);
+  check('建立答題挑戰活動（6 位數 PIN）', qs.ok, qs.error);
+  const qEvId = qs.data.event.eventId;
+  const qTask = qs.data.event.tasks[0];
+  check('後台讀得回題庫代碼', qTask.questId === 'sanford-clinical-2026' && qTask.hasPin);
+  const qp = ok('public.getEvent', { eventCode: 'SHH1204' });
+  check('前台任務卡有題庫代碼、沒有 PIN', qp.tasks[0].questId === 'sanford-clinical-2026' && !JSON.stringify(qp).includes('246810') && !JSON.stringify(qp).includes('pinHash'));
+  const qr = ok('public.register', { eventCode: 'SHH1204', name: '雙和', email: 'Quest@Example.com', organization: '雙和醫院', identity: '醫師', privacyConsent: true });
+  check('登記後回傳身分（任務頁預選用）', qr.reg.identity === '醫師');
+  const base = { eventCode: 'SHH1204', pt: qr.pt, eventTaskId: qTask.eventTaskId };
+  check('沒有登記憑證不能進挑戰', call('public.questState', Object.assign({}, base, { pt: 'x' })).code === 'NEED_REGISTER');
+  const st0 = ok('public.questState', base);
+  check('挑戰頁帶入登記 Email（小寫）', st0.reg.email === 'quest@example.com' && st0.submission === null && st0.task.questId === 'sanford-clinical-2026');
+  check('挑戰頁資料不含 PIN', !JSON.stringify(st0).includes('pinHash') && !JSON.stringify(st0).includes('246810'));
+  check('任務卡不能用一般核銷完成答題挑戰', !call('public.completeTask', Object.assign({}, base, { pin: '246810' })).ok);
+  check('還沒作答不能確認', call('public.questVerify', Object.assign({}, base, { pin: '246810' })).code === 'QUEST_NOT_DONE');
+  const ans = { D1: { correct: true, wrong: 0, hint: false, firstTry: true }, D2: { correct: true, wrong: 2, hint: true, firstTry: false }, S2: { correct: true, wrong: 0, hint: false, firstTry: true } };
+  check('有題目沒答對不能送出', !call('public.questSubmit', Object.assign({}, base, { role: 'physician', answers: { D1: { correct: false } }, durationSec: 30 })).ok);
+  const sub1 = ok('public.questSubmit', Object.assign({}, base, { role: 'physician', answers: ans, durationSec: 200, masterNeed: 2 }));
+  check('送出作答拿到 6 碼完成碼', /^[A-Z0-9]{6}$/.test(sub1.completionCode) && sub1.verified === false);
+  check('統計：答錯次數、提示、挑戰達人', sub1.wrongAttempts === 2 && sub1.hintsUsed === 1 && sub1.isMaster === true, sub1);
+  const sub2 = ok('public.questSubmit', Object.assign({}, base, { role: 'physician', answers: ans, durationSec: 210, masterNeed: 3 }));
+  check('重送只更新同一筆（完成碼不變）', sub2.completionCode === sub1.completionCode && rows('QuestSubmissions').length === 1 && sub2.isMaster === false);
+  const w = call('public.questVerify', Object.assign({}, base, { pin: '000000' }));
+  check('PIN 錯誤無法確認', w.code === 'PIN_WRONG' && !w.data);
+  check('確認前還不能抽', !ok('public.taskState', base).ticket);
+  const v = ok('public.questVerify', Object.assign({}, base, { pin: '246810' }));
+  check('PIN 正確 → 已確認、任務完成、有抽獎資格', v.submission.verified && v.progress.eligible);
+  check('寫入任務完成（驗證方式 quest）', rows('TaskCompletions').some((c) => c.eventId === qEvId && c.verifyMethod === 'quest'));
+  const ts = ok('public.taskState', base);
+  check('回活動頁自動解鎖抽獎（拿到抽獎券）', !!ts.ticket && ts.progress.completed.includes(qTask.eventTaskId));
+  check('確認後重送不會改紀錄', ok('public.questSubmit', Object.assign({}, base, { role: 'nurse', answers: ans, durationSec: 5 })).role === 'physician');
+  ok('public.questVerify', Object.assign({}, base, { pin: '246810' }));
+  check('重複確認不會重複寫入', rows('TaskCompletions').filter((c) => c.eventId === qEvId).length === 1);
+  const d1 = ok('public.draw', { eventCode: 'SHH1204', ticket: ts.ticket });
+  check('完成挑戰後可以抽獎', !!d1.prize);
+  check('每日 1 次：同一人不能再拿抽獎券', !ok('public.taskState', base).ticket);
+  // 鎖定：同一 Email 錯 5 次鎖 5 分鐘
+  const qr2 = ok('public.register', { eventCode: 'SHH1204', name: '猜', email: 'guess@example.com', organization: '雙和醫院', identity: '護理師', privacyConsent: true });
+  const b2 = { eventCode: 'SHH1204', pt: qr2.pt, eventTaskId: qTask.eventTaskId };
+  ok('public.questSubmit', Object.assign({}, b2, { role: 'nurse', answers: ans, durationSec: 60 }));
+  for (let i = 0; i < 4; i++) call('public.questVerify', Object.assign({}, b2, { pin: '111111' }));
+  check('錯 5 次鎖定', call('public.questVerify', Object.assign({}, b2, { pin: '111111' })).code === 'PIN_LOCKED');
+  check('鎖定期間正確 PIN 也不行', call('public.questVerify', Object.assign({}, b2, { pin: '246810' })).code === 'PIN_LOCKED');
+  // 報表
+  const rep = ok('reports.get', { eventId: qEvId }, amy.token).quests;
+  check('報表：答題挑戰統計', rep && rep[0].completed === 2 && rep[0].verified === 1 && rep[0].avgSec === 135, rep);
+  check('報表：各題答錯次數與第一次答對率', rep[0].questions.find((q) => q.qid === 'D2').wrong === 4 && rep[0].questions.find((q) => q.qid === 'D1').firstTryRate === 1);
+  check('報表：身分分布', rep[0].roles.length === 2);
+  const det = ok('reports.detail', { eventId: qEvId }, amy.token).quests;
+  check('明細：任務紀錄', det.length === 2 && det[0].email && det[0].completionCode);
+  // 測試模式資料
+  ok('events.save', { event: Object.assign(baseEvent('SHH1204', c1.clientId, { regMode: 'before', dailyLimit: 1, taskMode: 'cards', taskMinOptional: 0, isTestMode: true }), { eventId: qEvId }),
+    prizes: ok('events.get', { eventId: qEvId }, amy.token).prizes, tasks: [Object.assign(qt(), { eventTaskId: qTask.eventTaskId })] }, amy.token);
+  const qr3 = ok('public.register', { eventCode: 'SHH1204', name: '測', email: 'qtest@example.com', organization: '雙和醫院', identity: '學生', privacyConsent: true });
+  const b3 = { eventCode: 'SHH1204', pt: qr3.pt, eventTaskId: qTask.eventTaskId };
+  ok('public.questSubmit', Object.assign({}, b3, { role: 'student', answers: ans, durationSec: 60 }));
+  check('沒改 PIN 時沿用原本的 PIN', ok('public.questVerify', Object.assign({}, b3, { pin: '246810' })).submission.verified);
+  check('測試資料不計入報表', ok('reports.get', { eventId: qEvId }, amy.token).quests[0].completed === 2);
+  const cl = ok('events.clearTest', { eventId: qEvId }, amy.token);
+  check('清除測試資料包含任務紀錄', cl.questSubmissions === 1 && rows('QuestSubmissions').length === 2, cl);
 }
 
 console.log('\n[停用帳號]');

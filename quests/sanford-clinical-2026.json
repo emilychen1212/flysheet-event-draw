@@ -1,0 +1,479 @@
+{
+  "questId": "sanford-clinical-2026",
+  "title": "Sanford 臨床檢索挑戰",
+  "subtitle": "用 Sanford Guide 查出答案，完成 3 題就能抽獎！",
+  "resource": "Sanford Guide Collection",
+  "resourceUrl": "",
+  "staffCheck": "請確認參與者已登入 Sanford App／網頁",
+  "createdAt": "2026-12-03",
+  "_note": "answer 是 base64(題號:選項id)，只是避免一眼看到答案；masterRule＝第一次就答對的題數至少幾題算挑戰達人（不影響抽獎）",
+  "masterRule": {
+    "firstTryCorrectAtLeast": 2
+  },
+  "cases": [
+    {
+      "id": "caseA",
+      "title": "黴漿菌肺炎",
+      "lines": [
+        "18 歲女性｜ICU 第 10 天｜macrolide-resistant *Mycoplasma pneumoniae* 肺炎＋ARDS",
+        "使用 doxycycline 100 mg IV q12h 5 天後，出現肝指數上升（AST 186／ALT 248）",
+        "腎功能正常（Scr 0.70）、QTc 410 ms"
+      ]
+    },
+    {
+      "id": "caseB",
+      "title": "護理之家敗血症",
+      "lines": [
+        "72 歲男性｜175 cm、65 kg｜敗血性休克，疑似院內肺炎＋薦骨壓瘡感染",
+        "**Penicillin 過敏**（蕁麻疹＋呼吸困難）｜Scr 3.0（急性腎損傷）",
+        "經驗性用藥需涵蓋：G(−) 腸內菌、綠膿桿菌、厭氧菌、MRSA"
+      ]
+    },
+    {
+      "id": "caseTool",
+      "title": "Sanford 使用達人",
+      "lines": [
+        "不需要病例，熟悉 Sanford 的介面和功能就能過關！"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "id": "library",
+      "name": "教學部／圖書館",
+      "desc": "帶大家用好資源的人",
+      "icon": "📚",
+      "questions": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "matchIdentity": [
+        "館員",
+        "老師"
+      ]
+    },
+    {
+      "id": "student",
+      "name": "學生／實習醫護",
+      "desc": "正在練功的未來戰力",
+      "icon": "🎓",
+      "questions": [
+        "S1",
+        "S2",
+        "K1"
+      ],
+      "matchIdentity": [
+        "學生"
+      ]
+    },
+    {
+      "id": "physician",
+      "name": "醫師",
+      "desc": "臨床決策的第一線",
+      "icon": "🩺",
+      "questions": [
+        "D1",
+        "D2",
+        "S2"
+      ],
+      "matchIdentity": [
+        "醫師"
+      ]
+    },
+    {
+      "id": "pharmacist",
+      "name": "藥師",
+      "desc": "劑量與交互作用的把關者",
+      "icon": "💊",
+      "questions": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "matchIdentity": [
+        "藥師"
+      ]
+    },
+    {
+      "id": "nurse",
+      "name": "護理人員",
+      "desc": "給藥與照護的守門人",
+      "icon": "💉",
+      "questions": [
+        "N1",
+        "N2",
+        "K4"
+      ],
+      "matchIdentity": [
+        "護理師"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "K1",
+      "case": "caseTool",
+      "text": "抗菌活性圖譜（Activity Spectra）放在哪個主題分類下？",
+      "options": [
+        {
+          "id": "a",
+          "text": "Syndromes"
+        },
+        {
+          "id": "b",
+          "text": "Pathogens"
+        },
+        {
+          "id": "c",
+          "text": "Tables & Tools"
+        },
+        {
+          "id": "d",
+          "text": "Prevention"
+        }
+      ],
+      "answer": "SzE6Yw==",
+      "hint": "首頁上方主選單 → 逐一點開看看，圖譜類工具都放在同一區",
+      "explain": "Activity Spectra 在 Tables & Tools 裡，可以依藥物或菌種快速比對抗菌活性，還能剔除特定藥物類別。"
+    },
+    {
+      "id": "K2",
+      "case": "caseTool",
+      "text": "換新手機時，舊手機上的 Sanford App 要先做什麼？",
+      "options": [
+        {
+          "id": "a",
+          "text": "直接刪除 App"
+        },
+        {
+          "id": "b",
+          "text": "先登出帳號"
+        },
+        {
+          "id": "c",
+          "text": "重新註冊一個新帳號"
+        },
+        {
+          "id": "d",
+          "text": "不用處理"
+        }
+      ],
+      "answer": "SzI6Yg==",
+      "hint": "App 首頁下方的「個人帳戶設定」",
+      "explain": "換手機前一定要先在舊手機登出，新手機才能順利登入使用。"
+    },
+    {
+      "id": "K3",
+      "case": "caseTool",
+      "text": "Sanford 的內容多久更新一次？",
+      "options": [
+        {
+          "id": "a",
+          "text": "每週"
+        },
+        {
+          "id": "b",
+          "text": "每月"
+        },
+        {
+          "id": "c",
+          "text": "每季"
+        },
+        {
+          "id": "d",
+          "text": "每年"
+        }
+      ],
+      "answer": "SzM6Yg==",
+      "hint": "網頁版首頁的「每月重要更新」區塊",
+      "explain": "Sanford 每月定期更新，依最新證據提供用藥建議，比紙本更即時。"
+    },
+    {
+      "id": "K4",
+      "case": "caseTool",
+      "text": "手機沒有網路的時候，Sanford App 還能用嗎？",
+      "options": [
+        {
+          "id": "a",
+          "text": "可以，能離線查詢"
+        },
+        {
+          "id": "b",
+          "text": "只能看已加入的書籤"
+        },
+        {
+          "id": "c",
+          "text": "完全不能使用"
+        },
+        {
+          "id": "d",
+          "text": "只能看藥物頁面"
+        }
+      ],
+      "answer": "SzQ6YQ==",
+      "hint": "App 安裝完成並登入後，內容會下載到手機",
+      "explain": "App 登入後可以離線使用，在病房或訊號不好的地方也能查。"
+    },
+    {
+      "id": "S1",
+      "case": "caseA",
+      "text": "*Mycoplasma pneumoniae* 肺炎的首選方案中，Doxycycline 的療程是幾天？",
+      "options": [
+        {
+          "id": "a",
+          "text": "5 天"
+        },
+        {
+          "id": "b",
+          "text": "7 天"
+        },
+        {
+          "id": "c",
+          "text": "10 天"
+        },
+        {
+          "id": "d",
+          "text": "14 天"
+        }
+      ],
+      "answer": "UzE6Yg==",
+      "hint": "搜尋「Mycoplasma pneumoniae」→ Primary Regimens",
+      "explain": "首選方案為 Doxycycline 100 mg IV/po q12h × 7 天，或 Azithromycin（第 1 天 500 mg，接著 250 mg × 4 天）。"
+    },
+    {
+      "id": "S2",
+      "case": "caseB",
+      "text": "這位病人需要抗 MRSA 用藥，為什麼要排除 Daptomycin？",
+      "options": [
+        {
+          "id": "a",
+          "text": "腎毒性太高"
+        },
+        {
+          "id": "b",
+          "text": "會被肺部表面張力素失活，不能用於原發性肺炎"
+        },
+        {
+          "id": "c",
+          "text": "對 MRSA 沒有活性"
+        },
+        {
+          "id": "d",
+          "text": "和 Meropenem 有嚴重交互作用"
+        }
+      ],
+      "answer": "UzI6Yg==",
+      "hint": "搜尋「Daptomycin」→ Usage and Dosing（找黃色標示的那一句）",
+      "explain": "Daptomycin 會被肺表面張力素失活，所以不能用在原發性肺炎；抗 MRSA 可以改選 Vancomycin 或 Linezolid。"
+    },
+    {
+      "id": "D1",
+      "case": "caseA",
+      "text": "病人用 doxycycline 後疑似出現肝毒性，Sanford 列出的替代方案是？",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azithromycin 500 mg → 250 mg × 4 天"
+        },
+        {
+          "id": "b",
+          "text": "Levofloxacin 750 mg po/IV × 5 天"
+        },
+        {
+          "id": "c",
+          "text": "Doxycycline 減量繼續使用"
+        },
+        {
+          "id": "d",
+          "text": "Clarithromycin 500 mg q12h"
+        }
+      ],
+      "answer": "RDE6Yg==",
+      "hint": "搜尋「Mycoplasma pneumoniae」→ Alternative Regimens",
+      "explain": "已確認 macrolide resistance，所以不適合用 macrolide；Sanford 的替代方案是 Levofloxacin 750 mg po/IV × 5 天。"
+    },
+    {
+      "id": "D2",
+      "case": "caseB",
+      "text": "病人有 Penicillin 過敏，需要涵蓋 G(−) 腸內菌、綠膿桿菌和厭氧菌。用 Spectra 篩選後，哪一個單一藥物可以涵蓋？",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ceftriaxone"
+        },
+        {
+          "id": "b",
+          "text": "Meropenem"
+        },
+        {
+          "id": "c",
+          "text": "Piperacillin-tazobactam"
+        },
+        {
+          "id": "d",
+          "text": "Vancomycin"
+        }
+      ],
+      "answer": "RDI6Yg==",
+      "hint": "Tables & Tools → Activity Spectra → 先剔除 Penicillin 類，再依菌種篩選",
+      "explain": "Meropenem 可以涵蓋大部分 G(−) 腸內菌、綠膿桿菌和厭氧菌。Piperacillin-tazobactam 屬於 Penicillin 類，這位病人要避免使用。"
+    },
+    {
+      "id": "P1",
+      "case": "caseB",
+      "text": "用 Sanford 的 CrCl 計算器：72 歲男性、175 cm、65 kg、Scr 3.0 mg/dL，CrCl 約為多少？",
+      "options": [
+        {
+          "id": "a",
+          "text": "10–20 mL/min"
+        },
+        {
+          "id": "b",
+          "text": "20–25 mL/min"
+        },
+        {
+          "id": "c",
+          "text": "26–50 mL/min"
+        },
+        {
+          "id": "d",
+          "text": "> 50 mL/min"
+        }
+      ],
+      "answer": "UDE6Yg==",
+      "hint": "Tables & Tools → Calculators → Creatinine Clearance（記得切換單位為公分、公斤）",
+      "explain": "計算結果約為 22.2 mL/min，下一步就可以依這個數值調整抗生素劑量。"
+    },
+    {
+      "id": "P2",
+      "case": "caseB",
+      "text": "承上題（CrCl 約 22 mL/min），Meropenem 的劑量應該調整為？",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 g IV q8h"
+        },
+        {
+          "id": "b",
+          "text": "1 g IV q12h"
+        },
+        {
+          "id": "c",
+          "text": "0.5 g IV q12h"
+        },
+        {
+          "id": "d",
+          "text": "0.5 g IV q24h"
+        }
+      ],
+      "answer": "UDI6Yw==",
+      "hint": "搜尋「Meropenem」→ Renal Adjustment",
+      "explain": "CrCl 在 10–25 之間時調整為 0.5 g q12h（26–50 為 1 g q12h、<10 為 0.5 g q24h）；肝功能不全時不需要調整。"
+    },
+    {
+      "id": "P3",
+      "case": "caseB",
+      "text": "這位病人如果改用 Linezolid，需要依腎功能調整劑量嗎？",
+      "options": [
+        {
+          "id": "a",
+          "text": "不需要，維持 600 mg IV q12h"
+        },
+        {
+          "id": "b",
+          "text": "劑量減半"
+        },
+        {
+          "id": "c",
+          "text": "改為 q24h"
+        },
+        {
+          "id": "d",
+          "text": "禁止使用"
+        }
+      ],
+      "answer": "UDM6YQ==",
+      "hint": "搜尋「Linezolid」→ Renal Adjustment",
+      "explain": "Linezolid 不需要依腎功能調整劑量，但腎功能不全的病人血小板低下的風險較高，要加強監測血球。"
+    },
+    {
+      "id": "P4",
+      "case": "caseB",
+      "text": "這位病人如果使用 Vancomycin，依腎功能調整後的建議劑量是？",
+      "options": [
+        {
+          "id": "a",
+          "text": "15–20 mg/kg q24h"
+        },
+        {
+          "id": "b",
+          "text": "15–20 mg/kg q12h"
+        },
+        {
+          "id": "c",
+          "text": "15–20 mg/kg q8h"
+        },
+        {
+          "id": "d",
+          "text": "固定 1 g q12h"
+        }
+      ],
+      "answer": "UDQ6YQ==",
+      "hint": "搜尋「Vancomycin」→ Renal Adjustment",
+      "explain": "調整為 15–20 mg/kg q24h（這位病人約 975–1300 mg q24h），而且和 Meropenem 沒有 major 交互作用。"
+    },
+    {
+      "id": "N1",
+      "case": "caseA",
+      "text": "醫師開立 Levofloxacin 750 mg IV，病人之後可以改口服，口服劑量要怎麼改？",
+      "options": [
+        {
+          "id": "a",
+          "text": "不用改，維持 750 mg"
+        },
+        {
+          "id": "b",
+          "text": "減為 500 mg"
+        },
+        {
+          "id": "c",
+          "text": "增加為 1000 mg"
+        },
+        {
+          "id": "d",
+          "text": "不能改為口服"
+        }
+      ],
+      "answer": "TjE6YQ==",
+      "hint": "搜尋「Mycoplasma pneumoniae」→ Alternative Regimens，注意劑型的標示",
+      "explain": "Sanford 標示為「750 mg po/IV」，口服和靜脈劑量相同；當病人腸胃吸收穩定時就可以改口服。"
+    },
+    {
+      "id": "N2",
+      "case": "caseA",
+      "text": "病人使用 Levofloxacin 期間，護理上需要特別觀察哪一項？",
+      "options": [
+        {
+          "id": "a",
+          "text": "肌腱疼痛或腫脹"
+        },
+        {
+          "id": "b",
+          "text": "牙齦增生"
+        },
+        {
+          "id": "c",
+          "text": "紅人症候群（Red man syndrome）"
+        },
+        {
+          "id": "d",
+          "text": "灰嬰症候群"
+        }
+      ],
+      "answer": "TjI6YQ==",
+      "hint": "搜尋「Levofloxacin」→ Adverse Effects",
+      "explain": "Fluoroquinolone 可能造成肌腱病變，也要留意 QT 延長、血糖異常和中樞神經症狀；紅人症候群則是 Vancomycin 的反應。"
+    }
+  ]
+}

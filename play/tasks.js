@@ -102,7 +102,9 @@ export function renderTasks(stage, o) {
           <h3>${esc(t.title)}</h3>
           ${t.description ? `<p>${esc(t.description)}</p>` : ''}
           ${t.url ? `<a class="t-open" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.actionText || '前往 ' + t.dbName)} ${ARROW}</a>` : ''}
-          ${ok ? '' : t.verifyMethod === 'staff_pin'
+          ${ok ? '' : t.verifyMethod === 'quest'
+            ? `<a class="p-btn navy t-verify t-quest" href="../quest/?event=${encodeURIComponent(o.code)}&task=${encodeURIComponent(t.eventTaskId)}">開始挑戰 🔍</a>`
+            : t.verifyMethod === 'staff_pin'
             ? '<button class="p-btn navy t-verify" data-pin>完成了！交給工作人員核銷</button>'
             : '<button class="p-btn navy t-verify" data-self>我完成了</button>'}
         </article>`;

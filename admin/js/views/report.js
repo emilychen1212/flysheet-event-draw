@@ -7,6 +7,43 @@ import { drawCard } from './report-card.js';
 const LEAD_LABEL = {
   recommendNew: '協助推薦採購', recommendRenew: '協助推薦續訂', info: '了解資訊', trial: '試用', training: '教育訓練', other: '其他'
 };
+const fmtSec = (sec) => (sec === null || sec === undefined ? '—' : `${Math.floor(sec / 60)} 分 ${String(sec % 60).padStart(2, '0')} 秒`);
+
+/** 讀題庫（身分名稱、題目文字），讀不到就用代碼 */
+async function questBanks(list) {
+  const ids = [...new Set((list || []).map((q) => q.questId).filter(Boolean))];
+  const out = {};
+  await Promise.all(ids.map((id) => fetch(`../quests/${encodeURIComponent(id)}.json`, { cache: 'no-cache' })
+    .then((res) => (res.ok ? res.json() : null)).then((j) => { if (j) out[id] = j; }).catch(() => null)));
+  return out;
+}
+const roleName = (bank, id) => ((bank && bank.roles || []).find((x) => x.id === id) || {}).name || id;
+const qText = (bank, id) => ((bank && bank.questions || []).find((x) => x.id === id) || {}).text || '';
+const plain = (v) => String(v || '').replace(/\*\*?/g, '');
+
+function questSectionHtml(quests, banks) {
+  return quests.map((q) => {
+    const bank = banks[q.questId];
+    return `<section class="card rtask" style="margin-top:16px">
+      <h2 class="card-title"><span>🧩 答題挑戰：${esc(q.title)}</span><span class="muted small">不含測試資料</span></h2>
+      <div class="grid rtask-stats">
+        <div class="stat"><span class="v">${q.completed}</span><span class="l">完成作答</span></div>
+        <div class="stat"><span class="v">${q.verified}</span><span class="l">工作人員已確認</span><span class="hint">確認後即可抽獎</span></div>
+        <div class="stat"><span class="v">${fmtSec(q.avgSec)}</span><span class="l">平均完成時間</span></div>
+        <div class="stat"><span class="v">${q.masters}</span><span class="l">🏆 挑戰達人</span><span class="hint">${pct(q.completed ? q.masters / q.completed : null)}</span></div>
+        <div class="stat"><span class="v">${q.usedHint}</span><span class="l">有用檢索提示</span><span class="hint">${pct(q.completed ? q.usedHint / q.completed : null)}</span></div>
+      </div>
+      <h3 class="rsub">身分分布</h3>
+      ${barList(q.roles.map((x) => ({ name: roleName(bank, x.role), count: x.count })), q.completed)}
+      <h3 class="rsub">各題作答（答錯次數多、第一次答對率低＝比較難）</h3>
+      <div class="table-wrap"><table class="table"><thead><tr><th>題號</th><th>題目</th><th class="num">作答人數</th><th class="num">答錯次數</th><th class="num">第一次就答對</th><th class="num">用提示</th></tr></thead>
+        <tbody>${q.questions.map((x) => `<tr><td><b>${esc(x.qid)}</b></td><td class="small">${esc(plain(qText(bank, x.qid)))}</td><td class="num">${x.answered}</td>
+          <td class="num">${x.wrong}</td><td class="num"><b>${pct(x.firstTryRate)}</b></td><td class="num">${x.hint}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">還沒有作答紀錄</td></tr>'}</tbody></table></div>
+      <p class="muted small" style="margin:8px 0 0">挑戰達人：${esc((bank && bank.masterRule && bank.masterRule.firstTryCorrectAtLeast) || 2)} 題以上第一次就答對（可用提示、不限時間），只是徽章，不影響抽獎。</p>
+    </section>`;
+  }).join('');
+}
+
 const pct = (r) => (r === null || r === undefined ? '—' : Math.round(r * 100) + '%');
 const slotLabel = (i, min = 30) => { const m = i * min; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
@@ -55,6 +92,7 @@ function columnChart(values, [lo, hi], minutes) {
 
 export async function render(root, [eventId], app) {
   const r = await cachedApi('reports.get', { eventId });
+  const banks = r.quests ? await questBanks(r.quests) : {};
   const ev = r.event;
   const days = Object.keys(r.byDay).sort();
   const range = slotRange(r.byDay);
@@ -113,6 +151,8 @@ export async function render(root, [eventId], app) {
           <td class="num">${t.denominator}</td><td class="num">${t.completed}</td><td class="num"><b>${pct(t.rate)}</b></td><td class="num">${t.dropped}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted small" style="margin:8px 0 0">必做任務的「應完成人數」是全部登記者；選做任務是有選擇該資料庫的人。</p>
     </section>` : ''}
+
+    ${r.quests ? questSectionHtml(r.quests, banks) : ''}
 
     <div class="grid cols-2" style="margin-top:16px">
       <section class="card"><h2 class="card-title"><span>服務單位（前 10 名）</span></h2>${barList(r.organizations, r.registered)}</section>
@@ -199,7 +239,20 @@ export async function render(root, [eventId], app) {
           ['資料庫', '任務', '必做／選做', '應完成人數', '完成', '完成率', '選了但未完成'],
           ...r.tasks.tasks.map((t) => [t.dbName, t.title, t.required ? '必做' : '選做', t.denominator, t.completed, pct(t.rate), t.dropped]), [],
           ['說明', '必做任務的應完成人數是全部登記者；選做任務是有選擇該資料庫的人。不含測試資料。']
-        ], widths: [16, 40, 12, 12, 8, 10, 14] }] : [])
+        ], widths: [16, 40, 12, 12, 8, 10, 14] }] : []),
+        ...(r.quests ? [{ name: '任務紀錄', aoa: [
+          ...r.quests.flatMap((q) => [
+            ['答題挑戰', q.title], ['完成作答', q.completed], ['工作人員已確認', q.verified], ['平均完成時間', fmtSec(q.avgSec)],
+            ['挑戰達人', q.masters], ['有用檢索提示', q.usedHint], [],
+            ['身分', '人數'], ...q.roles.map((x) => [roleName(banks[q.questId], x.role), x.count]), [],
+            ['題號', '題目', '作答人數', '答錯次數', '第一次就答對', '用提示'],
+            ...q.questions.map((x) => [x.qid, plain(qText(banks[q.questId], x.qid)), x.answered, x.wrong, pct(x.firstTryRate), x.hint]), []
+          ]),
+          ['完成時間', '確認時間', '任務', '姓名', 'Email', '服務單位', '身分', '用時（秒）', '答錯次數', '用提示題數', '挑戰達人', '完成碼'],
+          ...(d.quests || []).map((x) => [x.completedAt, x.verifiedAt || '未確認', x.taskTitle, x.name, x.email, x.organization,
+            roleName(banks[x.questId], x.role), x.durationSec, x.wrongAttempts, x.hintsUsed, x.isMaster ? '是' : '', x.completionCode]),
+          [], ['說明', '不含測試資料。挑戰達人只是徽章，不影響抽獎資格。']
+        ], widths: [20, 40, 14, 12, 26, 22, 14, 10, 10, 10, 10, 10] }] : [])
       ]);
     } catch (err) { toastErr(err); }
   }));

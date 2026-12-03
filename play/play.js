@@ -394,6 +394,11 @@ function nextPerson() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// 從任務挑戰頁按「上一頁」回來時，瀏覽器可能直接顯示舊畫面：重新向後端讀進度（任務會自動顯示已完成）
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && S.ev && !PREVIEW && VIEW !== 'screen' && hasTasks() && !S.playing && S.data.state === 'open') resumeTasks();
+});
+
 /* ---------- 啟動 ---------- */
 (async function boot() {
   if (PREVIEW) {
