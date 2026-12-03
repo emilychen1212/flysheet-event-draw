@@ -451,29 +451,29 @@
     },
     {
       "id": "N2",
-      "case": "caseA",
-      "text": "病人使用 Levofloxacin 期間，護理上需要特別觀察哪一項？",
+      "case": "caseB",
+      "text": "病人開始使用 Vancomycin 後不久，護理人員發現他的臉、頸部和上半身突然出現泛紅、水腫。家屬很緊張，問：「他本來就對 Penicillin 過敏，這次是不是又過敏了？」依 Sanford，這個反應最可能是什麼？",
       "options": [
         {
           "id": "a",
-          "text": "肌腱疼痛或腫脹"
+          "text": "真正的藥物過敏，需要永久停藥並列入過敏史"
         },
         {
           "id": "b",
-          "text": "牙齦增生"
+          "text": "組織胺釋放症候群，不是過敏，和輸注速度過快有關"
         },
         {
           "id": "c",
-          "text": "紅人症候群（Red man syndrome）"
+          "text": "DRESS（藥物疹合併嗜酸性白血球增多）"
         },
         {
           "id": "d",
-          "text": "灰嬰症候群"
+          "text": "和 Meropenem 併用產生的交互作用"
         }
       ],
-      "answer": "TjI6YQ==",
-      "hint": "搜尋「Levofloxacin」→ Adverse Effects",
-      "explain": "Fluoroquinolone 可能造成肌腱病變，也要留意 QT 延長、血糖異常和中樞神經症狀；紅人症候群則是 Vancomycin 的反應。"
+      "answer": "TjI6Yg==",
+      "hint": "搜尋「Vancomycin」→ Adverse Effects 的第一項",
+      "explain": "這是 Vancomycin histamine release syndrome（舊稱 Red man syndrome），由肥大細胞非特異性釋放組織胺引起，不是過敏，而是和輸注太快有關。護理上要留意輸注速度並回報醫師，也可以用這個依據向家屬說明，避免誤記成過敏史。"
     }
   ]
 }
