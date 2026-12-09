@@ -234,17 +234,17 @@ export function play(resultPrize) {
     const color = colorOf[resultPrize.prizeId] || resultPrize.color || (resultPrize.isLose ? LOSE_COLOR : PALETTE[0]);
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     (async () => {
-      await wait(1200);                 // 攪拌一下
+      await wait(700);                  // 攪拌一下
       mode = 'idle';
       const knob = el.querySelector('.knob');
       knob.classList.remove('turn'); void knob.offsetWidth; knob.classList.add('turn');
-      for (let i = 0; i < 5; i++) setTimeout(() => sfx.crank(), i * 180);
-      await wait(900);
+      for (let i = 0; i < 5; i++) setTimeout(() => sfx.crank(), i * 140);
+      await wait(700);
       const out = el.querySelector('.out');
       out.style.setProperty('--c', color);
       out.classList.remove('drop'); void out.offsetWidth; out.classList.add('drop');
       sfx.roll();
-      await wait(1100);
+      await wait(900);
       const rv = el.querySelector('.reveal');
       rv.querySelector('.ball').style.setProperty('--c', color);
       rv.querySelector('.top').style.background = color;
@@ -252,10 +252,10 @@ export function play(resultPrize) {
       rv.querySelector('b').innerHTML = esc(resultPrize.name);
       out.classList.remove('drop');
       rv.classList.add('shade', 'on');
-      await wait(600);
+      await wait(450);
       rv.classList.add('open');
       sfx.pop();
-      await wait(700);
+      await wait(550);
       resolve();
     })();
   });
