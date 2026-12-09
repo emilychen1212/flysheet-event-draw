@@ -314,15 +314,15 @@ function done(sub) {
   stage().innerHTML = `<div class="panel q-done">
     <div class="big">🎉</div>
     <h2>挑戰完成！</h2>
-    <div class="q-code-lbl" style="margin-top:12px">完成碼</div>
-    <div class="q-code">${esc(sub.completionCode)}</div>
+    ${isGame() ? '' : `<div class="q-code-lbl" style="margin-top:12px">完成碼</div>
+    <div class="q-code">${esc(sub.completionCode)}</div>`}
     <div class="q-meta">${hasRoles() ? `<div>身分<b>${esc(role ? role.name : sub.role)}</b></div>` : isGame() ? `<div>完成關卡<b>${Object.keys(sub.answers || {}).length || '—'} 關</b></div>` : `<div>完成題數<b>${Object.keys(sub.answers || {}).length || '—'} 題</b></div>`}<div>完成時間<b>${fmt(sub.durationSec)}</b></div></div>
     ${sub.isMaster ? '<div class="q-badge">🏆 挑戰達人</div>' : ''}
     <div class="q-show">📱 請出示此畫面給活動人員</div>
     <form class="q-staff" id="staff" novalidate autocomplete="off">
       <h3>🔐 活動人員確認</h3>
       <div class="note">${esc(S.quest.staffCheck || '請確認參與者已完成任務')}</div>
-      <input class="p-input q-pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="工作人員 PIN" aria-label="工作人員 PIN" autocomplete="off">
+      <input class="p-input q-pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="向工作人員索取 PIN 碼" aria-label="工作人員 PIN 碼（向工作人員索取）" autocomplete="off">
       <div id="err"></div>
       <button class="p-btn navy" type="submit">確認</button>
       ${PREVIEW ? '<div class="muted small" style="text-align:center;font-size:13px;color:var(--text-muted)">預覽模式：輸入任意 4～6 位數字即可</div>' : ''}

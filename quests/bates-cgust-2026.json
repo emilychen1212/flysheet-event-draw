@@ -6,7 +6,7 @@
   "resourceUrl": "https://gssapps.ebsco-gss.net/customerspecific/s1239454/db/",
   "dbName": "Bate's 貝氏身體評估影音資料庫",
   "engine": "bates-match",
-  "staffCheck": "請確認參與者已完成 4 關（可看完成碼與完成時間）",
+  "staffCheck": "請確認參與者已完成 4 關（可看完成時間）",
   "createdAt": "2026-12-09",
   "_note": "engine＝bates-match：由 quest/games/bates.js 執行（第 1 關卡片收納櫃＋第 2～4 關影片尋寶）。answer 都是 base64(編號:答案)。questions 給報表顯示題目用；CARDS＝第 1 關整關。挑戰達人＝timeLimitSec 內完成且 3 關影片尋寶都第一次答對。",
   "masterRule": {
