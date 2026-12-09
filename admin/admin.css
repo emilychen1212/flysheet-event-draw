@@ -717,6 +717,8 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .mcard .tag { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--gray-200); color: var(--gray-700); flex: none; }
 .mcard .tag.req { background: var(--orange-100); color: var(--orange-600); }
 .mcard .tag.ok { background: var(--green-100); color: var(--green-600); }
+.mcard .mc-own { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; font-size: 12px; }
+.mcard .mc-own a { color: var(--text-muted); }
 .mcard.req { border-color: var(--orange-300); background: #fffaf6; }
 .mcard.owned { background: #f4faf6; border-color: #cfe8d9; }
 .mcard .mc-acts { margin-left: auto; display: flex; gap: 2px; }

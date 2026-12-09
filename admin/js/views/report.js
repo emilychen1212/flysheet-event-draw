@@ -46,7 +46,7 @@ function questSectionHtml(quests, banks) {
 
 const FB_FACE = ['😞 不太好', '😐 普通', '🙂 不錯', '😄 很棒', '🤩 超讚'];
 const FB_USE = [['already', '已經在用'], ['often', '會常用'], ['sometimes', '偶爾會用'], ['no', '應該不會']];
-const FB_INTENT = { recommend: '推薦採購', recommendOwned: '推薦續訂', trial: '想試用', training: '想預約教育訓練', info: '想收到更多資訊' };
+const FB_INTENT = { recommend: '推薦採購', recommendOwned: '推薦圖書館續訂', trial: '想試用', training: '申請教育訓練', info: '想收到產品資訊' };
 const fbIntentText = (p) => Object.entries(p.intents || {}).map(([k, v]) => `${FB_INTENT[k === 'recommend' && p.owned ? 'recommendOwned' : k] || k} ${v}`).join('、');
 const fbAvg = (v) => (v === null || v === undefined ? '—' : v.toFixed(1));
 

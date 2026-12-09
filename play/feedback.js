@@ -15,8 +15,8 @@ const OVERALL = [['😞', '不太好'], ['😐', '普通'], ['🙂', '不錯'], 
 const HELPFUL = [['😞', '沒幫助'], ['😐', '普通'], ['🙂', '有一點'], ['😄', '很有幫助'], ['🤩', '超有幫助']];
 const WILL_USE = [['already', '已經在用'], ['often', '會常用'], ['sometimes', '偶爾會用'], ['no', '應該不會']];
 const INTENTS = {
-  notOwned: [['recommend', '推薦給圖書館採購'], ['trial', '想試用'], ['info', '想收到更多資訊']],
-  owned: [['recommend', '推薦續訂'], ['training', '想預約教育訓練'], ['info', '想收到更多資訊']]
+  notOwned: [['recommend', '推薦給圖書館採購'], ['trial', '想試用'], ['info', '想收到產品資訊']],
+  owned: [['recommend', '推薦圖書館續訂'], ['training', '申請教育訓練'], ['info', '想收到產品資訊']]
 };
 
 let seq = 0;

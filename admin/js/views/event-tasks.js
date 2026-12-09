@@ -74,6 +74,15 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
   const inherited = (t) => t.url ? '' : (t.clientUrl ? `留空＝沿用該校連結：${t.clientUrl}` : t.templateUrl ? `留空＝沿用範本預設連結：${t.templateUrl}` : '還沒有連結');
   const pinStatus = (t) => !hasPinMethod(t.verifyMethod) ? '' : (t.pin || t.hasPin) ? `🔐 PIN ${t.pin ? '已更新' : '已設定'}` : '<span class="warn-t">⚠ 尚未設定 PIN</span>';
 
+  /** 這個產品在客戶「訂購的資料庫」裡嗎？決定活動回饋「想更進一步嗎？」出現哪一組選項 */
+  const ownStatus = (t) => {
+    const cid = F('clientId').value;
+    if (!cid) return '';
+    const owned = cdbs.some((c) => key(c.dbName) === key(t.dbName));
+    return `<div class="mc-own">${owned ? '<span class="tag ok">已訂購</span>' : '<span class="tag">尚未採購</span>'}
+      <a href="#/clients/${esc(cid)}" data-client title="在客戶頁的「訂購的資料庫」修改">到客戶頁修改</a></div>`;
+  };
+
   const draw = () => {
     $('#taskList', root).innerHTML = tasks.map((t, i) => `<article class="mcard tcard ${t.required ? 'req' : ''}" data-i="${i}" ${ro ? '' : 'tabindex="0" role="button" aria-label="編輯 ' + esc(t.title) + '"'}>
         <div class="mc-top"><span class="mc-db">${esc(t.dbName)}</span>
@@ -84,6 +93,7 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
         ${t.description ? `<div class="mc-desc">${esc(t.description)}</div>` : ''}
         ${t.verifyMethod === 'quest' ? `<div class="mc-link">🧩 題庫：${esc(questName(t.questId))}</div>`
           : `<div class="mc-link ${linkOf(t) ? '' : 'none'}">${esc(t.actionText || '前往 ' + t.dbName)} ↗</div>`}
+        ${ownStatus(t)}
         <div class="mc-meta">${VERIFY[t.verifyMethod]?.short || ''}${hasPinMethod(t.verifyMethod) ? '・' + pinStatus(t) : ''}
           ${t.verifyMethod === 'quest' && t.questId ? `・<a href="../quest/?preview=${encodeURIComponent(t.questId)}" target="_blank" rel="noopener" data-preview>試玩 ↗</a>` : ''}</div>
       </article>`).join('') || '<div class="muted small">還沒有加入任務卡</div>';
@@ -204,7 +214,7 @@ export async function bindTasks(root, form, ev, { ro, markDirty }) {
     sync();
   });
   $('#taskBox', root).addEventListener('click', (e) => {
-    if (e.target.closest('[data-preview]')) return;   // 試玩連結：開新分頁，不要打開編輯視窗
+    if (e.target.closest('[data-preview], [data-client]')) return;   // 試玩／客戶頁連結：照連結走，不要打開編輯視窗
     const addQ = e.target.closest('[data-quest]');
     if (addQ) {
       const q = quests.find((x) => x.questId === addQ.dataset.quest);
