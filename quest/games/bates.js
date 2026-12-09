@@ -100,9 +100,14 @@ const css = `
 .bt-cabs.n5 .bt-drawers{grid-template-rows:repeat(2,12px)}
 .bt-cabs.n5 .bt-drawer:nth-child(3){display:none}
 .bt-face.front .zh.long{font-size:17px;line-height:1.45}
+.bt-recap{width:min(480px,100%);margin:14px auto 0}
+.bt-note{padding:10px 12px;border-radius:12px;background:var(--bt-bg);font-size:14.5px;line-height:1.6}
+.bt-opts button .bt-zh{display:block;font-size:13.5px;font-weight:500;color:var(--bt-muted);margin-top:2px}
+.bt-opts button.right .bt-zh{color:#1F6E4D}
 .bt-kw{display:flex;align-items:center;gap:8px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--bt-soft)}
-.bt-kw .lbl{font-size:12px;font-weight:700;color:var(--bt-muted);flex:none}
-.bt-kw code{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:800;color:var(--bt-navy);word-break:break-word}
+.bt-kw{flex-wrap:wrap;row-gap:4px}
+.bt-kw .lbl{font-size:12px;font-weight:700;color:var(--bt-muted);flex:none;width:100%}
+.bt-kw code{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:16.5px;line-height:1.4;font-weight:800;color:var(--bt-navy);word-break:break-word}
 .bt-kw button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;background:var(--bt-navy);color:#fff;font-size:14px;font-weight:700}
 .bt-kw button.ok{background:var(--bt-ok)}
 .bt-done{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#E5F5EE;color:#1F6E4D;font-size:14px;font-weight:600;line-height:1.45}
@@ -179,13 +184,13 @@ export function batesRecapHtml(quest, md) {
   injectCss();
   if (g.recap) {
     const r = g.recap;
-    return `<div class="bt"><div class="bt-card" style="text-align:left">
+    return `<div class="bt bt-recap"><div class="bt-card" style="text-align:left">
       <b>${md(r.title || '')}</b>
-      <div class="bt-mods">${(r.items || []).map((t) => `<div class="bt-mod"><div>${md(t)}</div></div>`).join('')}</div>
+      <div class="bt-mods">${(r.items || []).map((t) => `<div class="bt-note">${md(t)}</div>`).join('')}</div>
       ${quest.resourceUrl ? `<a class="bt-btn ghost" style="margin-top:12px" href="${quest.resourceUrl}" target="_blank" rel="noopener">${md(r.link || '📚 圖書館資料庫入口')}</a>` : ''}
     </div></div>`;
   }
-  return `<div class="bt"><div class="bt-card" style="text-align:left">
+  return `<div class="bt bt-recap"><div class="bt-card" style="text-align:left">
     <b>記住 Bates 三大模組 👇</b>
     <div class="bt-mods">${Object.values(g.mods || {}).map((m) => `<div class="bt-mod"><div class="bt-dot" style="background:${m.color}">${m.emoji}</div>
       <div><b>${md(m.name)}</b><span>${md(String(m.hint || '').replace(/\*\*/g, '').replace(m.name + '：', ''))}</span></div></div>`).join('')}</div>
@@ -486,42 +491,42 @@ export function runBates(o) {
     const steps = Q.steps;
     const si = S.sub[S.q] || 0;
     const opened = !!S.opened[S.q];
+    const zh = (x) => (x && x.zh ? `<small class="bt-zh">${esc(x.zh)}</small>` : '');
     const optText = (st, id) => {
       if (st.kind === 'mod') { const m = MODS[id] || {}; return `${m.emoji || ''} ${esc(m.name || id)} ${esc(m.en || '')}`; }
       const x = (st.options || []).find((y) => y.id === id);
-      return x ? md(x.text) : esc(id);
+      return x ? md(x.text) + (x.zh ? `（${esc(x.zh)}）` : '') : esc(id);
     };
+    const goBox = `<div class="bt-kw"><span class="lbl">搜尋關鍵字</span><code id="btKw">${esc(Q.keyword)}</code><button type="button" id="btCopy">📋 複製</button></div>
+        <a class="bt-btn orange" href="${esc(Q.url)}" target="_blank" rel="noopener" id="btGoUtd">📲 直接前往 UpToDate 搜尋結果</a>
+        <p class="muted" style="text-align:center;font-size:12.5px">會另開分頁、已帶入關鍵字，找到後請切回這個分頁作答</p>
+        ${opened ? '' : '<button type="button" class="bt-link" id="btSkip">連結打不開？直接作答</button>'}`;
     let html = `<div class="bt">${hud()}<div class="bt-screen" style="display:grid;gap:12px">
       <div><span class="bt-tag">第 ${S.q + 2} 關・${esc(Q.tag || UI.questTag)}</span></div>
-      <div class="bt-scene"><div class="lbl">📍 情境</div><p>${md(Q.scene)}</p></div>
-      <div class="bt-card">
-        <div class="bt-kw"><span class="lbl">搜尋關鍵字</span><code id="btKw">${esc(Q.keyword)}</code><button type="button" id="btCopy">📋 複製</button></div>
-        <a class="bt-btn orange" href="${esc(Q.url)}" target="_blank" rel="noopener" id="btGoUtd">📲 前往 UpToDate 搜尋</a>
-        <p class="muted" style="text-align:center;font-size:12.5px">會另開分頁並帶入關鍵字，看完請切回這個分頁作答</p>
-        ${opened ? '' : '<button type="button" class="bt-link" id="btSkip">連結打不開？直接作答</button>'}
-      </div>
-      <div id="btQa" style="display:grid;gap:12px" ${opened ? '' : 'hidden'}>`;
+      <div class="bt-scene"><div class="lbl">📍 情境</div><p>${md(Q.scene)}</p></div>`;
     steps.forEach((st, i) => {
       if (i < si) html += `<div class="bt-done"><b>✅ ${esc(st.id)}</b><span>${optText(st, b64(st.answer))}</span></div>`;
     });
     if (si < steps.length) {
       const st = steps[si];
+      const opts = st.kind === 'mod'
+        ? `<div class="bt-pick">${Object.entries(MODS).map(([k, m]) => `<button type="button" data-o="${k}"><span class="bt-dot" style="background:${m.color}">${m.emoji}</span><span>${esc(m.name)}<small>${esc(m.en)}</small></span></button>`).join('')}</div>`
+        : `<div class="bt-opts">${st.options.map((x) => `<button type="button" data-o="${esc(x.id)}">${md(x.text)}${zh(x)}</button>`).join('')}</div>`;
       html += `<div class="bt-card bt-screen" id="btStep"><h2><span class="bt-sub">${esc(st.id)}</span>${md(st.text)}</h2>
         ${st.hint ? `<div class="bt-task">🔍 任務提示：${md(st.hint)}</div>` : ''}
-        ${st.kind === 'mod'
-          ? `<div class="bt-pick">${Object.entries(MODS).map(([k, m]) => `<button type="button" data-o="${k}"><span class="bt-dot" style="background:${m.color}">${m.emoji}</span><span>${esc(m.name)}<small>${esc(m.en)}</small></span></button>`).join('')}</div>`
-          : `<div class="bt-opts">${st.options.map((x) => `<button type="button" data-o="${esc(x.id)}">${md(x.text)}</button>`).join('')}</div>`}
+        ${si === 0 || !opened ? goBox : `<a class="bt-link" href="${esc(Q.url)}" target="_blank" rel="noopener">↗ 再打開一次 UpToDate 搜尋結果</a>`}
+        <div id="btQa" ${opened ? '' : 'hidden'} style="margin-top:12px">${opts}</div>
       </div>`;
     } else {
       const last = S.q >= QUESTS.length - 1;
       html += `<div class="bt-card"><div class="bt-explain" style="margin-top:0">✅ <b>這關全部答對！</b>${md(Q.explain || '')}</div>
         <button type="button" class="bt-btn orange" id="btNext" style="margin-top:12px">${last ? '完成挑戰 🎉' : '下一關 ▶'}</button></div>`;
     }
-    stage.innerHTML = html + '</div></div></div>';
+    stage.innerHTML = html + '</div></div>';
     startTick();
 
     const copyBtn = $('#btCopy');
-    copyBtn.onclick = async () => {
+    if (copyBtn) copyBtn.onclick = async () => {
       sfx.click();
       let ok = false;
       try { await navigator.clipboard.writeText(Q.keyword); ok = true; } catch (e) {
@@ -538,11 +543,11 @@ export function runBates(o) {
       if (S.opened[S.q]) return;
       S.opened[S.q] = true;
       save();
-      $('#btQa').hidden = false;
+      if ($('#btQa')) $('#btQa').hidden = false;
       $('#btSkip')?.remove();
-      setTimeout(() => $('#btQa').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+      setTimeout(() => $('#btQa')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
     };
-    $('#btGoUtd').addEventListener('click', () => setTimeout(reveal, 400));
+    $('#btGoUtd')?.addEventListener('click', () => setTimeout(reveal, 400));
     $('#btSkip')?.addEventListener('click', reveal);
 
     if (si >= steps.length) { $('#btNext').onclick = () => nextLevel(S.q >= QUESTS.length - 1); return; }

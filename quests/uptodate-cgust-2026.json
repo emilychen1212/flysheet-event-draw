@@ -8,7 +8,7 @@
   "engine": "uptodate-hunt",
   "staffCheck": "請確認參與者已完成 4 關（可看完成時間）",
   "createdAt": "2026-12-10",
-  "_note": "engine＝uptodate-hunt：一樣由 quest/games/bates.js 執行（第 1 關分類歸位＋第 2～4 關尋寶，每關小題 A/B/C）。answer 都是 base64(編號:答案)。挑戰達人＝timeLimitSec 內完成且 3 關尋寶的小題都第一次答對。",
+  "_note": "engine＝uptodate-hunt：一樣由 quest/games/bates.js 執行（第 1 關分類歸位＋第 2～4 關尋寶，每關小題 1 找 Outline 段落、小題 2 內容題）。answer 都是 base64(編號:答案)。挑戰達人＝timeLimitSec 內完成且 3 關尋寶的小題都第一次答對。",
   "masterRule": {
     "timeLimitSec": 120,
     "text": "2 分鐘內完成，而且 3 關尋寶的小題都第一次就答對（第 1 關分類答錯不影響），只是徽章，不影響抽獎。"
@@ -154,42 +154,39 @@
       "text": "第 2 關｜病患衛教：一般來說，體溫超過幾度算發燒？",
       "tag": "病患衛教｜幼保",
       "scene": "家長問你：「孩子摸起來燙燙的，到底幾度才算發燒？」你想找一份家長看得懂的資料。",
-      "keyword": "fever children",
-      "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=fever%20children",
+      "keyword": "fever in children beyond the basics",
+      "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=fever%20in%20children%20beyond%20the%20basics",
       "steps": [
         {
-          "id": "A",
-          "kind": "mod",
-          "text": "要切換到哪個分類標籤？",
-          "hint": "搜尋結果上方的分類標籤，點「**病患**」",
-          "answer": "UTFBOnBhdGllbnQ="
-        },
-        {
-          "id": "B",
-          "text": "在這篇文章的 Outline（左側或上方目錄）要點哪一段？",
-          "hint": "點文章〈**Patient education: Fever in children (Beyond the Basics)**〉，看左側或上方的 Outline 目錄",
+          "id": "1",
+          "text": "尋找「孩子摸起來燙燙的，到底幾度才算發燒？」，要點選這篇文章 Outline 的哪一部分？",
+          "hint": "搜尋結果上方點「**病患**」標籤 → 點文章〈**Patient education: Fever in children (Beyond the Basics)**〉→ 看左側或上方的 Outline 目錄",
           "options": [
             {
               "id": "a",
-              "text": "FEVER OVERVIEW"
+              "text": "FEVER OVERVIEW",
+              "zh": "發燒概述"
             },
             {
               "id": "b",
-              "text": "FEVER DEFINITION"
+              "text": "FEVER DEFINITION",
+              "zh": "發燒的定義"
             },
             {
               "id": "c",
-              "text": "FEVER CAUSES"
+              "text": "FEVER CAUSES",
+              "zh": "發燒的原因"
             },
             {
               "id": "d",
-              "text": "HOW DO I MEASURE MY CHILD'S TEMPERATURE?"
+              "text": "HOW DO I MEASURE MY CHILD'S TEMPERATURE?",
+              "zh": "如何幫孩子量體溫？"
             }
           ],
-          "answer": "UTFCOmI="
+          "answer": "UTEtMTpi"
         },
         {
-          "id": "C",
+          "id": "2",
           "text": "一般來說，體溫超過幾度算發燒？",
           "hint": "Outline 點「**FEVER DEFINITION**」，從「**In general, a fever means a temperature above…**」開始看",
           "options": [
@@ -210,7 +207,7 @@
               "text": "39°C"
             }
           ],
-          "answer": "UTFDOmM="
+          "answer": "UTEtMjpj"
         }
       ],
       "explain": "「病患」分類的文章寫給病人和家屬看，用字淺白，很適合拿來做衛教。"
@@ -224,38 +221,35 @@
       "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=febrile%20seizure",
       "steps": [
         {
-          "id": "A",
-          "kind": "mod",
-          "text": "要切換到哪個分類標籤？",
-          "hint": "搜尋結果上方的分類標籤，點「**兒童**」",
-          "answer": "UTJBOnBlZHM="
-        },
-        {
-          "id": "B",
-          "text": "在這篇文章的 Outline（左側或上方目錄）要點哪一段？",
-          "hint": "點文章〈**Febrile seizures: Clinical features and evaluation**〉，看左側或上方的 Outline 目錄",
+          "id": "1",
+          "text": "尋找「熱性痙攣通常發生在幾歲的孩子身上？」，要點選這篇文章 Outline 的哪一部分？",
+          "hint": "搜尋結果上方點「**兒童**」標籤 → 點文章〈**Febrile seizures: Clinical features and evaluation**〉→ 看左側或上方的 Outline 目錄",
           "options": [
             {
               "id": "a",
-              "text": "INTRODUCTION AND DESCRIPTION"
+              "text": "INTRODUCTION AND DESCRIPTION",
+              "zh": "簡介與描述"
             },
             {
               "id": "b",
-              "text": "EPIDEMIOLOGY"
+              "text": "EPIDEMIOLOGY",
+              "zh": "流行病學"
             },
             {
               "id": "c",
-              "text": "RISK FACTORS AND TRIGGERS"
+              "text": "RISK FACTORS AND TRIGGERS",
+              "zh": "危險因子與誘發因素"
             },
             {
               "id": "d",
-              "text": "CLINICAL FEATURES"
+              "text": "CLINICAL FEATURES",
+              "zh": "臨床表現"
             }
           ],
-          "answer": "UTJCOmE="
+          "answer": "UTItMTph"
         },
         {
-          "id": "C",
+          "id": "2",
           "text": "熱性痙攣通常發生在什麼年齡？",
           "hint": "Outline 點「**INTRODUCTION AND DESCRIPTION**」，從「**A febrile seizure refers to an event in infancy or childhood, usually occurring between…**」開始看",
           "options": [
@@ -276,7 +270,7 @@
               "text": "5～12 歲"
             }
           ],
-          "answer": "UTJDOmI="
+          "answer": "UTItMjpi"
         }
       ],
       "explain": "熱性痙攣通常發生在 6 個月到 5 歲的孩子身上。"
@@ -290,38 +284,35 @@
       "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=pressure%20injury",
       "steps": [
         {
-          "id": "A",
-          "kind": "mod",
-          "text": "要切換到哪個分類標籤？",
-          "hint": "搜尋結果上方的分類標籤，點「**成人**」",
-          "answer": "UTNBOmFkdWx0"
-        },
-        {
-          "id": "B",
-          "text": "在這篇文章的 Outline（左側或上方目錄）要點哪一段？",
-          "hint": "點文章〈**Prevention of pressure injury**〉，看左側或上方的 Outline 目錄",
+          "id": "1",
+          "text": "尋找「預防壓力性損傷，最重要的是什麼？」，要點選這篇文章 Outline 的哪一部分？",
+          "hint": "搜尋結果上方點「**成人**」標籤 → 點文章〈**Prevention of pressure injury**〉→ 看左側或上方的 Outline 目錄",
           "options": [
             {
               "id": "a",
-              "text": "INTRODUCTION"
+              "text": "INTRODUCTION",
+              "zh": "簡介"
             },
             {
               "id": "b",
-              "text": "CLASSIFICATION AND TERMINOLOGY"
+              "text": "CLASSIFICATION AND TERMINOLOGY",
+              "zh": "分類與名詞定義"
             },
             {
               "id": "c",
-              "text": "RISK ASSESSMENT"
+              "text": "RISK ASSESSMENT",
+              "zh": "風險評估"
             },
             {
               "id": "d",
-              "text": "PRESSURE REDISTRIBUTION"
+              "text": "PRESSURE REDISTRIBUTION",
+              "zh": "壓力重新分配"
             }
           ],
-          "answer": "UTNCOmQ="
+          "answer": "UTMtMTpk"
         },
         {
-          "id": "C",
+          "id": "2",
           "text": "預防壓力性損傷「最重要」的因素是？",
           "hint": "Outline 點「**PRESSURE REDISTRIBUTION**」，從「**Pressure redistribution is the most important factor…**」開始看",
           "options": [
@@ -342,7 +333,7 @@
               "text": "定時量血壓"
             }
           ],
-          "answer": "UTNDOmM="
+          "answer": "UTMtMjpj"
         }
       ],
       "explain": "減壓的方式有兩種，一是使用減壓器材與床墊，二是幫病人正確擺位。"
