@@ -8,9 +8,11 @@
  *   兩種出題方式：roles（依身分出固定題目）或 draw.count（沒有身分，每局從題庫隨機抽幾題）
  *   題目可加 image（圖片，路徑相對 quests/）、caption（圖說）、link／linkText（查答案用的連結）
  * 作答進度存在 localStorage，切去 Sanford 查資料再回來不會消失。
+ * 遊戲型題庫（engine）：bates-match → quest/games/bates.js 負責遊戲，完成後一樣走送出→完成碼→工作人員 PIN。
  */
 import { api } from '../assets/js/api.js';
 import { sfx, setMuted, isMuted, unlock } from '../play/sound.js';
+import { runBates, stopBates, batesRecapHtml } from './games/bates.js';
 
 const params = new URLSearchParams(location.search);
 const CODE = (params.get('event') || '').trim().toUpperCase();
@@ -118,11 +120,15 @@ function drawIds(n) {
 function answerOf(q) {
   try { const s = atob(q.answer); return s.slice(s.indexOf(':') + 1); } catch (e) { return ''; }
 }
+const isGame = () => S.quest.engine === 'bates-match';
+/** 這一局做完了嗎（遊戲型看 gameDone） */
+const allDone = () => (isGame() ? !!S.p.gameDone : S.p.idx >= questionsOf(S.p.role).length);
 const masterNeed = () => (S.quest.masterRule && S.quest.masterRule.firstTryCorrectAtLeast) || 2;
 
 /* ---------- 步驟 1：選身分 ---------- */
 function chooseRole() {
   stopTimer(true);
+  if (isGame()) return game();
   if (!hasRoles()) return intro();
   const identity = (S.info && S.info.reg && S.info.reg.identity) || '';
   const pre = (S.quest.roles.find((r) => (r.matchIdentity || []).includes(identity)) || {}).id || '';
@@ -166,6 +172,25 @@ function intro() {
     save();
     question();
   };
+}
+
+/** 遊戲型題庫：交給遊戲模組，玩完回來送出 */
+function game() {
+  stopTimer(true);
+  if (!S.p) { S.p = { pt: S.pt, role: GENERAL, startedAt: 0, answers: {} }; save(); }
+  if (S.p.gameDone) return finish();
+  runBates({
+    stage: stage(), quest: S.quest, p: S.p, save, md, esc, sfx,
+    onFinish: (r) => {
+      S.p.answers = r.answers;
+      S.p.durationSec = r.durationSec;
+      S.p.master = r.master;
+      S.p.gameDone = true;
+      save();
+      top();
+      finish();
+    }
+  });
 }
 
 /* ---------- 步驟 2：一次一題 ---------- */
@@ -252,7 +277,8 @@ async function finish() {
   stopTimer(false);
   startTimer();
   const answers = {};
-  questionsOf(S.p.role).forEach((q) => {
+  if (isGame()) Object.assign(answers, S.p.answers);
+  else questionsOf(S.p.role).forEach((q) => {
     const a = S.p.answers[q.id] || {};
     // hint＝有按「檢索提示」（答錯自動顯示的不算）
     answers[q.id] = { correct: !!a.correct, wrong: a.wrong || 0, hint: !!a.asked, firstTry: !!a.firstTry };
@@ -262,12 +288,12 @@ async function finish() {
     sfx.win();
     return done({
       role: S.p.role, answers, durationSec: S.p.durationSec, completionCode: 'PREVIEW', verified: false,
-      isMaster: keys.filter((k) => answers[k].firstTry).length >= masterNeed()
+      isMaster: isGame() ? !!S.p.master : keys.filter((k) => answers[k].firstTry).length >= masterNeed()
     });
   }
   stage().innerHTML = '<div class="panel p-msg"><div class="big">📨</div><h2>送出中…</h2></div>';
   try {
-    const sub = await api('public.questSubmit', { eventCode: CODE, pt: S.pt, eventTaskId: TASK, role: S.p.role, answers, durationSec: S.p.durationSec, masterNeed: masterNeed() });
+    const sub = await api('public.questSubmit', { eventCode: CODE, pt: S.pt, eventTaskId: TASK, role: S.p.role, answers, durationSec: S.p.durationSec, masterNeed: masterNeed(), ...(isGame() ? { master: !!S.p.master } : {}) });
     S.p.submitted = true;
     save();
     sfx.win();
@@ -290,7 +316,7 @@ function done(sub) {
     <h2>挑戰完成！</h2>
     <div class="q-code-lbl" style="margin-top:12px">完成碼</div>
     <div class="q-code">${esc(sub.completionCode)}</div>
-    <div class="q-meta">${hasRoles() ? `<div>身分<b>${esc(role ? role.name : sub.role)}</b></div>` : `<div>完成題數<b>${Object.keys(sub.answers || {}).length || '—'} 題</b></div>`}<div>完成時間<b>${fmt(sub.durationSec)}</b></div></div>
+    <div class="q-meta">${hasRoles() ? `<div>身分<b>${esc(role ? role.name : sub.role)}</b></div>` : isGame() ? `<div>完成關卡<b>${Object.keys(sub.answers || {}).length || '—'} 關</b></div>` : `<div>完成題數<b>${Object.keys(sub.answers || {}).length || '—'} 題</b></div>`}<div>完成時間<b>${fmt(sub.durationSec)}</b></div></div>
     ${sub.isMaster ? '<div class="q-badge">🏆 挑戰達人</div>' : ''}
     <div class="q-show">📱 請出示此畫面給活動人員</div>
     <form class="q-staff" id="staff" novalidate autocomplete="off">
@@ -301,7 +327,7 @@ function done(sub) {
       <button class="p-btn navy" type="submit">確認</button>
       ${PREVIEW ? '<div class="muted small" style="text-align:center;font-size:13px;color:var(--text-muted)">預覽模式：輸入任意 4～6 位數字即可</div>' : ''}
     </form>
-  </div>`;
+  </div>${isGame() ? batesRecapHtml(S.quest, md) : ''}`;
   const pinEl = $('#pin');
   pinEl.addEventListener('input', () => { pinEl.value = pinEl.value.replace(/\D/g, '').slice(0, 6); });
   $('#staff').addEventListener('submit', async (e) => {
@@ -325,6 +351,7 @@ function done(sub) {
 
 function verified() {
   stopTimer(false);
+  stopBates();
   sfx.bigWin();
   saveLocal(SAVE_KEY, null);
   stage().innerHTML = `<div class="panel q-ok">
@@ -356,12 +383,12 @@ function resume() {
   S.p = p && (PREVIEW || p.pt === S.pt) && roleOf(p.role) ? p : null;
   const sub = S.info && S.info.submission;
   if (S.info && S.info.taskDone) return verified();
-  if (sub && !sub.verified && (!S.p || S.p.submitted || S.p.idx >= questionsOf(S.p.role).length)) {
+  if (sub && !sub.verified && (!S.p || S.p.submitted || allDone())) {
     S.p = S.p || { pt: S.pt, role: sub.role, startedAt: Date.now() - sub.durationSec * 1000, idx: 99, answers: {}, durationSec: sub.durationSec, submitted: true };
     return done(sub);
   }
   if (sub && sub.verified) return verified();
-  if (S.p) return question();
+  if (S.p) return isGame() ? game() : question();
   chooseRole();
 }
 

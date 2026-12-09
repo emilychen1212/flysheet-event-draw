@@ -1,0 +1,220 @@
+{
+  "questId": "bates-cgust-2026",
+  "title": "長庚科大限定｜Bates 三模組配對碰",
+  "subtitle": "2 分鐘認識 Bates 三大影片模組，闖完 4 關就能抽獎！",
+  "resource": "Bates' Visual Guide to Physical Examination",
+  "resourceUrl": "https://gssapps.ebsco-gss.net/customerspecific/s1239454/db/",
+  "dbName": "Bate's 貝氏身體評估影音資料庫",
+  "engine": "bates-match",
+  "staffCheck": "請確認參與者已完成 4 關（可看完成碼與完成時間）",
+  "createdAt": "2026-12-09",
+  "_note": "engine＝bates-match：由 quest/games/bates.js 執行（第 1 關卡片收納櫃＋第 2～4 關影片尋寶）。answer 都是 base64(編號:答案)。questions 給報表顯示題目用；CARDS＝第 1 關整關。挑戰達人＝timeLimitSec 內完成且 3 關影片尋寶都第一次答對。",
+  "masterRule": {
+    "timeLimitSec": 120,
+    "text": "2 分鐘內完成，而且 3 關影片尋寶都第一次就答對（第 1 關卡片答錯不影響），只是徽章，不影響抽獎。"
+  },
+  "game": {
+    "limitSec": 120,
+    "dbSteps": [
+      "點下方按鈕，打開圖書館的電子資料庫頁面",
+      "點字母 **B**，找到 **Bates' Visual Guide to Physical Examination**",
+      "用學校帳號登入，看到資料庫首頁後**切回這個分頁**"
+    ],
+    "mods": {
+      "pe": {
+        "name": "身體檢查",
+        "en": "Physical Examination",
+        "emoji": "🩺",
+        "color": "#3A8FB7",
+        "hint": "**身體檢查**：學「檢查手法」。可依病患類型（成人、嬰兒、長者、孕婦）或身體系統找影片",
+        "wrongHint": "提示：這是在學「怎麼做檢查」的影片。"
+      },
+      "cis": {
+        "name": "溝通與人際技巧",
+        "en": "Communication & Interpersonal Skills",
+        "emoji": "💬",
+        "color": "#D9738A",
+        "hint": "**溝通與人際技巧**：情境短片，示範怎麼跟病人、家屬、醫療團隊溝通",
+        "wrongHint": "提示：這是在學「怎麼說、怎麼互動」的影片。"
+      },
+      "osce": {
+        "name": "OSCE 臨床技能",
+        "en": "OSCE Clinical Skills",
+        "emoji": "📋",
+        "color": "#6C63B5",
+        "hint": "**OSCE 臨床技能**：以主訴命名的完整案例，從問診一路到鑑別診斷，影片會停格出題",
+        "wrongHint": "提示：這是以「主訴／疾病」命名的完整案例。"
+      }
+    },
+    "cards": [
+      {
+        "id": "C1",
+        "zh": "從頭到腳評估：老年人",
+        "en": "Head-to-Toe Assessment: Older Adult",
+        "answer": "QzE6cGU=",
+        "why": "依「病患類型」整理的完整檢查流程，是身體檢查第 4 章。"
+      },
+      {
+        "id": "C2",
+        "zh": "一般外觀與生命徵象",
+        "en": "General Survey and Vital Signs",
+        "answer": "QzI6cGU=",
+        "why": "依「身體系統」整理的檢查手法，是身體檢查第 6 章。"
+      },
+      {
+        "id": "C3",
+        "zh": "心血管系統",
+        "en": "Cardiovascular System",
+        "answer": "QzM6cGU=",
+        "why": "教心血管的檢查手法，是身體檢查第 13 章。"
+      },
+      {
+        "id": "C4",
+        "zh": "非語言溝通",
+        "en": "Appropriate Nonverbal Communication",
+        "answer": "QzQ6Y2lz",
+        "why": "眼神、姿勢、距離也是溝通，是溝通與人際技巧 CIS 10。"
+      },
+      {
+        "id": "C5",
+        "zh": "與幼童建立關係",
+        "en": "Rapport: Young Children",
+        "answer": "QzU6Y2lz",
+        "why": "Rapport 是建立信任關係，是溝通與人際技巧 CIS 16。"
+      },
+      {
+        "id": "C6",
+        "zh": "與醫療口譯員合作",
+        "en": "Working with Medical Interpreters",
+        "answer": "QzY6Y2lz",
+        "why": "跨語言的溝通情境，是溝通與人際技巧 CIS 24。"
+      },
+      {
+        "id": "C7",
+        "zh": "兒童與青少年氣喘",
+        "en": "Child and Adolescent Asthma",
+        "answer": "Qzc6b3NjZQ==",
+        "why": "以疾病／主訴命名的完整案例，是 OSCE 12。"
+      },
+      {
+        "id": "C8",
+        "zh": "跌倒",
+        "en": "Falls",
+        "answer": "Qzg6b3NjZQ==",
+        "why": "從主訴「跌倒」開始問診到鑑別診斷，是 OSCE 8。"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "CARDS",
+      "text": "第 1 關・影片收納櫃：把 8 張影片卡片放進正確的模組櫃子"
+    },
+    {
+      "id": "Q1",
+      "text": "回授法是用什麼方式確認病人聽懂了？",
+      "scene": "你剛幫糖尿病阿伯做完胰島素注射衛教，想確認他是不是真的聽懂、記住了。",
+      "mod": "UTE6Y2lz",
+      "video": {
+        "zh": "CIS 14．回授法",
+        "en": "Teach-Back Method",
+        "len": "04:07",
+        "url": "https://clinicalcontext-lww-com.cgustproxy.flysheet.com.tw:8443/en/batesvisualguide/communication-and-interpersonal-skills/rid/Bates-CIS-14_en"
+      },
+      "task": "打開影片頁，看**影片下方的說明文字**（從「**The teach-back method is…**」開始看）",
+      "type": "single",
+      "options": [
+        {
+          "id": "a",
+          "text": "請病人用自己的話，把內容「教回來」給你"
+        },
+        {
+          "id": "b",
+          "text": "請病人在衛教單上簽名確認"
+        },
+        {
+          "id": "c",
+          "text": "多講幾次，直到病人點頭說懂"
+        }
+      ],
+      "answer": "UTE6YQ==",
+      "explain": "Teach-back 就是請病人把重要資訊 teach back 給醫護人員，這樣才知道他是不是真的理解、記住了。"
+    },
+    {
+      "id": "Q2",
+      "text": "這位病人有什麼症狀？持續多久了？",
+      "scene": "急診來了一位主訴「胸痛」的病人，你想照 OSCE 考題的流程完整練一次。",
+      "mod": "UTI6b3NjZQ==",
+      "video": {
+        "zh": "OSCE 1．胸痛",
+        "en": "Chest Pain",
+        "len": "14:32",
+        "url": "https://clinicalcontext-lww-com.cgustproxy.flysheet.com.tw:8443/en/batesvisualguide/osce-clinical-skills/rid/Bates-OSCE-01_en"
+      },
+      "task": "打開影片，從 **0:53 看到 1:01**，**注意聽病人說自己哪裡不舒服、持續多久**（影片下方的案例描述也找得到答案）",
+      "type": "single",
+      "options": [
+        {
+          "id": "a",
+          "text": "胸部刺痛，持續 2 週"
+        },
+        {
+          "id": "b",
+          "text": "胸悶、喘不過氣，持續 2 天"
+        },
+        {
+          "id": "c",
+          "text": "胸口有灼熱感，持續 2 個月"
+        }
+      ],
+      "answer": "UTI6YQ==",
+      "explain": "案例是一位 50 歲的學校輔導老師，胸部刺痛（sharp chest pains）已經 2 週。接下來影片會停格出題，讓你先寫答案、再繼續看解析，跟考 OSCE 一樣。"
+    },
+    {
+      "id": "Q3",
+      "text": "影片裡做了哪些檢查動作？點選所有正確的泡泡",
+      "scene": "明天實習要做成人腹部評估，想用 1 分鐘快速複習一下。",
+      "mod": "UTM6cGU=",
+      "video": {
+        "zh": "1.13 腹部（成人）",
+        "en": "Abdomen (Adult)",
+        "len": "00:53",
+        "url": "https://clinicalcontext-lww-com.cgustproxy.flysheet.com.tw:8443/en/batesvisualguide/physical-examination/1-head-to-toe-assessment-adult/rid/Bates-PEX-01-13_en"
+      },
+      "task": "**播放影片**（只有 53 秒），注意檢查者做了哪些動作",
+      "type": "multi",
+      "options": [
+        {
+          "id": "a",
+          "text": "聽診腸音"
+        },
+        {
+          "id": "b",
+          "text": "先淺觸診、再深觸診"
+        },
+        {
+          "id": "c",
+          "text": "叩診、觸診肝臟與脾臟"
+        },
+        {
+          "id": "d",
+          "text": "觸摸主動脈搏動"
+        },
+        {
+          "id": "e",
+          "text": "測量腹圍"
+        },
+        {
+          "id": "f",
+          "text": "請病人坐起來咳嗽"
+        },
+        {
+          "id": "g",
+          "text": "叩診前胸"
+        }
+      ],
+      "answer": "UTM6YSxiLGMsZA==",
+      "explain": "腹部檢查要先聽診，再叩診和觸診，以免觸診改變腸音。影片也示範了觸摸腎臟；懷疑腎臟感染時，要從背後叩診肋脊角。"
+    }
+  ]
+}

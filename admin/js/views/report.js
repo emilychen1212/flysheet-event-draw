@@ -39,7 +39,7 @@ function questSectionHtml(quests, banks) {
       <div class="table-wrap"><table class="table"><thead><tr><th>題號</th><th>題目</th><th class="num">作答人數</th><th class="num">答錯次數</th><th class="num">第一次就答對</th><th class="num">用提示</th></tr></thead>
         <tbody>${q.questions.map((x) => `<tr><td><b>${esc(x.qid)}</b></td><td class="small">${esc(plain(qText(bank, x.qid)))}</td><td class="num">${x.answered}</td>
           <td class="num">${x.wrong}</td><td class="num"><b>${pct(x.firstTryRate)}</b></td><td class="num">${x.hint}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">還沒有作答紀錄</td></tr>'}</tbody></table></div>
-      <p class="muted small" style="margin:8px 0 0">挑戰達人：${esc((bank && bank.masterRule && bank.masterRule.firstTryCorrectAtLeast) || 2)} 題以上第一次就答對（可用提示、不限時間），只是徽章，不影響抽獎。</p>
+      <p class="muted small" style="margin:8px 0 0">挑戰達人：${bank && bank.masterRule && bank.masterRule.text ? esc(bank.masterRule.text) : `${esc((bank && bank.masterRule && bank.masterRule.firstTryCorrectAtLeast) || 2)} 題以上第一次就答對（可用提示、不限時間），只是徽章，不影響抽獎。`}</p>
     </section>`;
   }).join('');
 }

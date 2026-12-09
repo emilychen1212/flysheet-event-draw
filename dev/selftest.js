@@ -405,6 +405,8 @@ console.log('\n[答題挑戰（Sanford）]');
   check('統計：答錯次數、提示、挑戰達人', sub1.wrongAttempts === 2 && sub1.hintsUsed === 1 && sub1.isMaster === true, sub1);
   const sub2 = ok('public.questSubmit', Object.assign({}, base, { role: 'physician', answers: ans, durationSec: 210, masterNeed: 3 }));
   check('重送只更新同一筆（完成碼不變）', sub2.completionCode === sub1.completionCode && rows('QuestSubmissions').length === 1 && sub2.isMaster === false);
+  check('遊戲型題庫可以自己決定挑戰達人', ok('public.questSubmit', Object.assign({}, base, { role: 'physician', answers: ans, durationSec: 210, masterNeed: 3, master: true })).isMaster === true);
+  ok('public.questSubmit', Object.assign({}, base, { role: 'physician', answers: ans, durationSec: 210, masterNeed: 3 }));
   const w = call('public.questVerify', Object.assign({}, base, { pin: '000000' }));
   check('PIN 錯誤無法確認', w.code === 'PIN_WRONG' && !w.data);
   check('確認前還不能抽', !ok('public.taskState', base).ticket);

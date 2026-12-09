@@ -94,6 +94,8 @@ function apiPublicQuestSubmit_(p) {
     isMaster: keys.filter(function (k) { return answers[k].firstTry; }).length >= Math.max(1, Math.min(keys.length, int_(p.masterNeed, 2))),
     completedAt: now_()
   };
+  // 遊戲型題庫自己判斷挑戰達人（例如限時內完成＋全部一次答對）；只是徽章，不影響抽獎
+  if (p.master !== undefined && p.master !== null) data.isMaster = bool_(p.master);
   return withLock_(function () {
     var old = questSubmissionOf_(c.ev, c.task, c.person.participantId);
     if (old && old.verifiedAt) return questSubmissionOut_(old);   // 已經確認過就不再改
