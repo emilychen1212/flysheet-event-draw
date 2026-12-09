@@ -238,7 +238,7 @@ export function play(resultPrize) {
     running = false;
     const n = cards.length;
     const target = Math.max(0, prizesRef.findIndex((p) => p.prizeId === resultPrize.prizeId));
-    const laps = Math.max(1, Math.ceil(14 / n));
+    const laps = Math.max(1, Math.ceil(11 / n));
     const steps = laps * n + ((target - cur + n) % n || (n === 1 ? 0 : n));
     let k = 0;
     const next = () => {
@@ -246,7 +246,7 @@ export function play(resultPrize) {
       light((cur + 1) % n);
       if (k >= steps) return finish();
       const p = k / steps;
-      timer = setTimeout(next, 85 + Math.pow(p, 2.4) * 420);
+      timer = setTimeout(next, 80 + Math.pow(p, 2.4) * 340);
     };
     const finish = () => {
       el.classList.remove('run');
@@ -257,8 +257,8 @@ export function play(resultPrize) {
         cards.forEach((c, i) => { if (i !== target) c.classList.add('dim'); });
         cards[target].classList.remove('on');
         cards[target].classList.add('flip');
-        setTimeout(resolve, 700);
-      }, 380);
+        setTimeout(resolve, 550);
+      }, 300);
     };
     if (steps <= 0) finish(); else timer = setTimeout(next, 85);
   });
