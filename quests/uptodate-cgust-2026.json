@@ -1,0 +1,351 @@
+{
+  "questId": "uptodate-cgust-2026",
+  "title": "長庚科大限定｜UpToDate 臨床尋寶王",
+  "subtitle": "2 分鐘學會用 UpToDate 找答案，闖完 4 關就能抽獎！",
+  "resource": "UpToDate",
+  "resourceUrl": "https://gssapps.ebsco-gss.net/customerspecific/s1239454/db/",
+  "dbName": "UpToDate",
+  "engine": "uptodate-hunt",
+  "staffCheck": "請確認參與者已完成 4 關（可看完成時間）",
+  "createdAt": "2026-12-10",
+  "_note": "engine＝uptodate-hunt：一樣由 quest/games/bates.js 執行（第 1 關分類歸位＋第 2～4 關尋寶，每關小題 A/B/C）。answer 都是 base64(編號:答案)。挑戰達人＝timeLimitSec 內完成且 3 關尋寶的小題都第一次答對。",
+  "masterRule": {
+    "timeLimitSec": 120,
+    "text": "2 分鐘內完成，而且 3 關尋寶的小題都第一次就答對（第 1 關分類答錯不影響），只是徽章，不影響抽獎。"
+  },
+  "game": {
+    "limitSec": 120,
+    "ui": {
+      "heroIcons": "🔎🧭🏆",
+      "heroTitle": "UpToDate<br>臨床尋寶王",
+      "openDb": "📚 開啟圖書館資料庫入口",
+      "ready": "我已看到 UpToDate 首頁",
+      "howto": "第 1 關：把情境卡放進對的搜尋結果分類<br>第 2～{last} 關：到 UpToDate 搜尋，找出答案",
+      "masterTip": "**{min} 分鐘內完成、尋寶小題都一次答對**，還能拿到 🏆 挑戰達人！",
+      "cardBack": "UpToDate",
+      "cardBackSub": "搜尋結果分類",
+      "cardsTag": "第 1 關・分類歸位",
+      "cardsTitle": "把情境卡放進對的分類",
+      "cardsIntro": "UpToDate 搜尋後，結果上方有 5 個分類標籤。把每張情境卡放進對的分類！",
+      "cardsIdle": "拖曳時，櫃子上方會跳出說明；也可以直接點櫃子。",
+      "questTag": "尋寶"
+    },
+    "dbSteps": [
+      "點下方按鈕「**開啟圖書館資料庫入口**」",
+      "進入後按字母【**U**】，點 **UpToDate**",
+      "看到 UpToDate 首頁的搜尋框後，**切回這個遊戲**"
+    ],
+    "mods": {
+      "all": {
+        "name": "所有主題",
+        "en": "All Topics",
+        "emoji": "🗂️",
+        "color": "#5B6B8C",
+        "hint": "**所有主題**：全部搜尋結果都在這裡，還不確定要看哪一類時先看這裡",
+        "wrongHint": "提示：還沒決定要看哪一類時，先看全部。"
+      },
+      "adult": {
+        "name": "成人",
+        "en": "Adult",
+        "emoji": "🧑",
+        "color": "#3A8FB7",
+        "hint": "**成人**：以成人病人為主的臨床主題",
+        "wrongHint": "提示：病人是大人。"
+      },
+      "peds": {
+        "name": "兒童",
+        "en": "Pediatric",
+        "emoji": "🧒",
+        "color": "#2E9E6E",
+        "hint": "**兒童**：以嬰幼兒、兒童為主的臨床主題",
+        "wrongHint": "提示：病人是嬰幼兒或小孩。"
+      },
+      "patient": {
+        "name": "病患",
+        "en": "Patient",
+        "emoji": "📖",
+        "color": "#D9738A",
+        "hint": "**病患**：寫給病人和家屬看的衛教文章，用字比較淺白",
+        "wrongHint": "提示：要給病人或家屬看的。"
+      },
+      "graphics": {
+        "name": "圖表",
+        "en": "Graphics",
+        "emoji": "📊",
+        "color": "#6C63B5",
+        "hint": "**圖表**：圖片、表格、流程圖，做報告或衛教時可以參考",
+        "wrongHint": "提示：要找的是圖片或表格。"
+      }
+    },
+    "cards": [
+      {
+        "id": "C1",
+        "zh": "想查「氣喘」，還不確定要看大人還是小孩的資料",
+        "en": "",
+        "answer": "QzE6YWxs",
+        "why": "還不確定要看哪一類，先看「所有主題」。"
+      },
+      {
+        "id": "C2",
+        "zh": "要查 65 歲長者高血壓的治療",
+        "en": "",
+        "answer": "QzI6YWR1bHQ=",
+        "why": "65 歲長者是成人病人，看「成人」。"
+      },
+      {
+        "id": "C3",
+        "zh": "想看成人糖尿病病人的照護重點",
+        "en": "",
+        "answer": "QzM6YWR1bHQ=",
+        "why": "成人病人的臨床主題，看「成人」。"
+      },
+      {
+        "id": "C4",
+        "zh": "照顧 2 歲幼兒腸胃炎，想看兒科專屬內容",
+        "en": "",
+        "answer": "QzQ6cGVkcw==",
+        "why": "2 歲幼兒要看兒科內容，選「兒童」。"
+      },
+      {
+        "id": "C5",
+        "zh": "想了解新生兒黃疸",
+        "en": "",
+        "answer": "QzU6cGVkcw==",
+        "why": "新生兒屬於兒科，選「兒童」。"
+      },
+      {
+        "id": "C6",
+        "zh": "想找一份給家長看、比較好懂的發燒說明",
+        "en": "",
+        "answer": "QzY6cGF0aWVudA==",
+        "why": "給家長看的淺白衛教，選「病患」。"
+      },
+      {
+        "id": "C7",
+        "zh": "要準備出院病人的衛教資料",
+        "en": "",
+        "answer": "Qzc6cGF0aWVudA==",
+        "why": "給病人看的衛教文章，選「病患」。"
+      },
+      {
+        "id": "C8",
+        "zh": "報告需要一張流程圖或表格",
+        "en": "",
+        "answer": "Qzg6Z3JhcGhpY3M=",
+        "why": "圖片、表格、流程圖都在「圖表」。"
+      }
+    ],
+    "recap": {
+      "title": "下次自己進 UpToDate 👇",
+      "items": [
+        "打開圖書館資料庫入口，按字母【**U**】，點 **UpToDate**",
+        "💡 小知識：UpToDate 臨床主題可以在文章上方「**Select Language**」切換成中文"
+      ],
+      "link": "📚 開啟圖書館資料庫入口"
+    }
+  },
+  "questions": [
+    {
+      "id": "CARDS",
+      "text": "第 1 關・分類歸位：把 8 張情境卡放進正確的搜尋結果分類"
+    },
+    {
+      "id": "Q1",
+      "text": "第 2 關｜病患衛教：一般來說，體溫超過幾度算發燒？",
+      "tag": "病患衛教｜幼保",
+      "scene": "家長問你：「孩子摸起來燙燙的，到底幾度才算發燒？」你想找一份家長看得懂的資料。",
+      "keyword": "fever children",
+      "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=fever%20children",
+      "steps": [
+        {
+          "id": "A",
+          "kind": "mod",
+          "text": "要切換到哪個分類標籤？",
+          "hint": "搜尋結果上方的分類標籤，點「**病患**」",
+          "answer": "UTFBOnBhdGllbnQ="
+        },
+        {
+          "id": "B",
+          "text": "在這篇文章的 Outline（左側或上方目錄）要點哪一段？",
+          "hint": "點文章〈**Patient education: Fever in children (Beyond the Basics)**〉，看左側或上方的 Outline 目錄",
+          "options": [
+            {
+              "id": "a",
+              "text": "FEVER OVERVIEW"
+            },
+            {
+              "id": "b",
+              "text": "FEVER DEFINITION"
+            },
+            {
+              "id": "c",
+              "text": "FEVER CAUSES"
+            },
+            {
+              "id": "d",
+              "text": "HOW DO I MEASURE MY CHILD'S TEMPERATURE?"
+            }
+          ],
+          "answer": "UTFCOmI="
+        },
+        {
+          "id": "C",
+          "text": "一般來說，體溫超過幾度算發燒？",
+          "hint": "Outline 點「**FEVER DEFINITION**」，從「**In general, a fever means a temperature above…**」開始看",
+          "options": [
+            {
+              "id": "a",
+              "text": "37°C"
+            },
+            {
+              "id": "b",
+              "text": "37.5°C"
+            },
+            {
+              "id": "c",
+              "text": "38°C（100.4°F）"
+            },
+            {
+              "id": "d",
+              "text": "39°C"
+            }
+          ],
+          "answer": "UTFDOmM="
+        }
+      ],
+      "explain": "「病患」分類的文章寫給病人和家屬看，用字淺白，很適合拿來做衛教。"
+    },
+    {
+      "id": "Q2",
+      "text": "第 3 關｜兒童：熱性痙攣通常發生在什麼年齡？",
+      "tag": "兒童｜幼保／醫學",
+      "scene": "托嬰中心的老師問：「熱性痙攣通常發生在幾歲的孩子身上？」",
+      "keyword": "febrile seizure",
+      "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=febrile%20seizure",
+      "steps": [
+        {
+          "id": "A",
+          "kind": "mod",
+          "text": "要切換到哪個分類標籤？",
+          "hint": "搜尋結果上方的分類標籤，點「**兒童**」",
+          "answer": "UTJBOnBlZHM="
+        },
+        {
+          "id": "B",
+          "text": "在這篇文章的 Outline（左側或上方目錄）要點哪一段？",
+          "hint": "點文章〈**Febrile seizures: Clinical features and evaluation**〉，看左側或上方的 Outline 目錄",
+          "options": [
+            {
+              "id": "a",
+              "text": "INTRODUCTION AND DESCRIPTION"
+            },
+            {
+              "id": "b",
+              "text": "EPIDEMIOLOGY"
+            },
+            {
+              "id": "c",
+              "text": "RISK FACTORS AND TRIGGERS"
+            },
+            {
+              "id": "d",
+              "text": "CLINICAL FEATURES"
+            }
+          ],
+          "answer": "UTJCOmE="
+        },
+        {
+          "id": "C",
+          "text": "熱性痙攣通常發生在什麼年齡？",
+          "hint": "Outline 點「**INTRODUCTION AND DESCRIPTION**」，從「**A febrile seizure refers to an event in infancy or childhood, usually occurring between…**」開始看",
+          "options": [
+            {
+              "id": "a",
+              "text": "出生～6 個月"
+            },
+            {
+              "id": "b",
+              "text": "6 個月～5 歲"
+            },
+            {
+              "id": "c",
+              "text": "1～3 歲"
+            },
+            {
+              "id": "d",
+              "text": "5～12 歲"
+            }
+          ],
+          "answer": "UTJDOmI="
+        }
+      ],
+      "explain": "熱性痙攣通常發生在 6 個月到 5 歲的孩子身上。"
+    },
+    {
+      "id": "Q3",
+      "text": "第 4 關｜成人：預防壓力性損傷最重要的因素是？",
+      "tag": "成人｜護理",
+      "scene": "你在病房照顧長期臥床的病人，學姊問你：「預防壓力性損傷，最重要的是什麼？」",
+      "keyword": "pressure injury",
+      "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=pressure%20injury",
+      "steps": [
+        {
+          "id": "A",
+          "kind": "mod",
+          "text": "要切換到哪個分類標籤？",
+          "hint": "搜尋結果上方的分類標籤，點「**成人**」",
+          "answer": "UTNBOmFkdWx0"
+        },
+        {
+          "id": "B",
+          "text": "在這篇文章的 Outline（左側或上方目錄）要點哪一段？",
+          "hint": "點文章〈**Prevention of pressure injury**〉，看左側或上方的 Outline 目錄",
+          "options": [
+            {
+              "id": "a",
+              "text": "INTRODUCTION"
+            },
+            {
+              "id": "b",
+              "text": "CLASSIFICATION AND TERMINOLOGY"
+            },
+            {
+              "id": "c",
+              "text": "RISK ASSESSMENT"
+            },
+            {
+              "id": "d",
+              "text": "PRESSURE REDISTRIBUTION"
+            }
+          ],
+          "answer": "UTNCOmQ="
+        },
+        {
+          "id": "C",
+          "text": "預防壓力性損傷「最重要」的因素是？",
+          "hint": "Outline 點「**PRESSURE REDISTRIBUTION**」，從「**Pressure redistribution is the most important factor…**」開始看",
+          "options": [
+            {
+              "id": "a",
+              "text": "補充營養"
+            },
+            {
+              "id": "b",
+              "text": "保持皮膚乾燥"
+            },
+            {
+              "id": "c",
+              "text": "壓力重新分配（減壓）"
+            },
+            {
+              "id": "d",
+              "text": "定時量血壓"
+            }
+          ],
+          "answer": "UTNDOmM="
+        }
+      ],
+      "explain": "減壓的方式有兩種，一是使用減壓器材與床墊，二是幫病人正確擺位。"
+    }
+  ]
+}

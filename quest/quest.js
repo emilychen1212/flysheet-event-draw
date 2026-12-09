@@ -8,7 +8,7 @@
  *   兩種出題方式：roles（依身分出固定題目）或 draw.count（沒有身分，每局從題庫隨機抽幾題）
  *   題目可加 image（圖片，路徑相對 quests/）、caption（圖說）、link／linkText（查答案用的連結）
  * 作答進度存在 localStorage，切去 Sanford 查資料再回來不會消失。
- * 遊戲型題庫（engine）：bates-match → quest/games/bates.js 負責遊戲，完成後一樣走送出→完成碼→工作人員 PIN。
+ * 遊戲型題庫（engine）：bates-match、uptodate-hunt → quest/games/bates.js 負責遊戲，完成後走送出→工作人員 PIN（不顯示完成碼）。
  */
 import { api } from '../assets/js/api.js';
 import { sfx, setMuted, isMuted, unlock } from '../play/sound.js';
@@ -120,7 +120,9 @@ function drawIds(n) {
 function answerOf(q) {
   try { const s = atob(q.answer); return s.slice(s.indexOf(':') + 1); } catch (e) { return ''; }
 }
-const isGame = () => S.quest.engine === 'bates-match';
+/** 遊戲型題庫（都由 games/bates.js 執行） */
+const GAME_ENGINES = ['bates-match', 'uptodate-hunt'];
+const isGame = () => GAME_ENGINES.includes(S.quest.engine);
 /** 這一局做完了嗎（遊戲型看 gameDone） */
 const allDone = () => (isGame() ? !!S.p.gameDone : S.p.idx >= questionsOf(S.p.role).length);
 const masterNeed = () => (S.quest.masterRule && S.quest.masterRule.firstTryCorrectAtLeast) || 2;
@@ -311,14 +313,16 @@ function done(sub) {
   if (sub.verified) return verified();
   if ($('#timer')) { stopTimer(false); $('#timer').textContent = '⏱ ' + fmt(sub.durationSec); $('#timer').hidden = false; }
   const role = roleOf(sub.role);
+  const limit = isGame() && S.quest.game && S.quest.game.limitSec;
+  const over = limit ? Math.round(sub.durationSec - limit) : 0;
   stage().innerHTML = `<div class="panel q-done">
     <div class="big">🎉</div>
-    <h2>挑戰完成！</h2>
+    <h2>${isGame() ? '全部答對！' : '挑戰完成！'}</h2>
     ${isGame() ? '' : `<div class="q-code-lbl" style="margin-top:12px">完成碼</div>
     <div class="q-code">${esc(sub.completionCode)}</div>`}
-    <div class="q-meta">${hasRoles() ? `<div>身分<b>${esc(role ? role.name : sub.role)}</b></div>` : isGame() ? `<div>完成關卡<b>${Object.keys(sub.answers || {}).length || '—'} 關</b></div>` : `<div>完成題數<b>${Object.keys(sub.answers || {}).length || '—'} 題</b></div>`}<div>完成時間<b>${fmt(sub.durationSec)}</b></div></div>
+    <div class="q-meta">${hasRoles() ? `<div>身分<b>${esc(role ? role.name : sub.role)}</b></div>` : isGame() ? `<div>完成關卡<b>${Object.keys(sub.answers || {}).length || '—'} 關</b></div>` : `<div>完成題數<b>${Object.keys(sub.answers || {}).length || '—'} 題</b></div>`}<div>${isGame() ? '總用時' : '完成時間'}<b>${fmt(sub.durationSec)}</b></div>${over > 0 ? `<div>超時<b style="color:var(--danger,#D9534F)">+${over} 秒</b></div>` : ''}</div>
     ${sub.isMaster ? '<div class="q-badge">🏆 挑戰達人</div>' : ''}
-    <div class="q-show">📱 請出示此畫面給活動人員</div>
+    <div class="q-show">${isGame() ? '📱 請把這個畫面給工作人員看，就可以抽獎！' : '📱 請出示此畫面給活動人員'}</div>
     <form class="q-staff" id="staff" novalidate autocomplete="off">
       <h3>🔐 活動人員確認</h3>
       <div class="note">${esc(S.quest.staffCheck || '請確認參與者已完成任務')}</div>

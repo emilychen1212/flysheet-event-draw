@@ -5,7 +5,12 @@
  *   第 2～4 關：看臨床情境 → 選模組 → 打開影片 → 單選或泡泡複選
  * 題目、連結、答案都在 quests/{questId}.json（game.cards、questions）；答案是 base64(編號:答案)。
  * 進度存在 quest.js 的 S.p.g（localStorage），切去看影片再回來不會消失。
- * 完成後交回 quest.js：送出作答紀錄 → 完成碼 → 工作人員 PIN → 回活動頁抽獎。
+ * 完成後交回 quest.js：送出作答紀錄 → 工作人員 PIN → 回活動頁抽獎。
+ *
+ * 同一支引擎也跑「uptodate-hunt」（UpToDate 臨床尋寶王）：
+ *   game.ui 換掉畫面文字、game.recap 換掉完成頁小卡；
+ *   questions 有 steps（小題 A/B/C）＝尋寶關：情境＋關鍵字（可複製）→ 前往搜尋 → 依序作答小題。
+ *   step.kind = "mod" 時，選項就是第 1 關的分類櫃子（game.mods）。
  */
 
 const css = `
@@ -71,7 +76,7 @@ const css = `
 .bt-cab{position:relative;border-radius:14px 14px 10px 10px;padding:10px 6px 8px;color:#fff;text-align:center;min-height:142px;display:flex;flex-direction:column;align-items:center;transition:transform .15s,box-shadow .15s;cursor:pointer}
 .bt-cab .ico{font-size:22px}
 .bt-cab .nm{font-size:13px;font-weight:800;line-height:1.25;margin-top:2px}
-.bt-cab .en{font-size:9.5px;opacity:.8;line-height:1.2;margin-top:2px}
+.bt-cab .en{font-size:10px;opacity:.8;line-height:1.2;margin-top:2px}
 .bt-drawers{margin-top:auto;width:100%;display:grid;gap:4px;padding-top:6px}
 .bt-drawer{height:14px;border-radius:5px;background:rgba(255,255,255,.18);position:relative}
 .bt-drawer::after{content:"";position:absolute;left:50%;top:5px;width:18px;height:4px;margin-left:-9px;border-radius:3px;background:var(--bt-orange)}
@@ -82,12 +87,27 @@ const css = `
 .bt-tip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;width:200px;background:var(--bt-navy);color:#fff;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:12px;text-align:left;transition:all .18s;z-index:60;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .bt-tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--bt-navy)}
 .bt-tip b{color:var(--bt-orange)}
-.bt-cab:first-child .bt-tip{left:0;transform:translateX(0) scale(.6)}
-.bt-cab:first-child .bt-tip::after{left:28px}
-.bt-cab:last-child .bt-tip{left:auto;right:0;transform:translateX(0) scale(.6)}
-.bt-cab:last-child .bt-tip::after{left:auto;right:22px}
+.bt-cab.tl .bt-tip{left:0;transform:translateX(0) scale(.6)}
+.bt-cab.tl .bt-tip::after{left:28px}
+.bt-cab.tr .bt-tip{left:auto;right:0;transform:translateX(0) scale(.6)}
+.bt-cab.tr .bt-tip::after{left:auto;right:22px}
 .bt-cab.hover .bt-tip{opacity:1;transform:translateX(-50%) scale(1)}
-.bt-cab:first-child.hover .bt-tip,.bt-cab:last-child.hover .bt-tip{transform:translateX(0) scale(1)}
+.bt-cab.tl.hover .bt-tip,.bt-cab.tr.hover .bt-tip{transform:translateX(0) scale(1)}
+.bt-deck.short{height:178px;margin:0}
+.bt-cabs.n5{grid-template-columns:repeat(6,1fr);row-gap:12px}
+.bt-cabs.n5 .bt-cab{grid-column:span 2;min-height:108px}
+.bt-cabs.n5 .bt-cab:nth-child(4){grid-column:2/span 2}
+.bt-cabs.n5 .bt-drawers{grid-template-rows:repeat(2,12px)}
+.bt-cabs.n5 .bt-drawer:nth-child(3){display:none}
+.bt-face.front .zh.long{font-size:17px;line-height:1.45}
+.bt-kw{display:flex;align-items:center;gap:8px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--bt-soft)}
+.bt-kw .lbl{font-size:12px;font-weight:700;color:var(--bt-muted);flex:none}
+.bt-kw code{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:800;color:var(--bt-navy);word-break:break-word}
+.bt-kw button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;background:var(--bt-navy);color:#fff;font-size:14px;font-weight:700}
+.bt-kw button.ok{background:var(--bt-ok)}
+.bt-done{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#E5F5EE;color:#1F6E4D;font-size:14px;font-weight:600;line-height:1.45}
+.bt-done b{flex:none}
+.bt-sub{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--bt-orange);color:#fff;font-weight:800;font-size:14px;text-align:center;line-height:26px;margin-right:6px;vertical-align:1px}
 .bt-fb{min-height:46px;margin-top:10px;font-size:14px;line-height:1.5;padding:10px 12px;border-radius:12px;background:var(--bt-soft);color:var(--bt-navy)}
 .bt-fb.ok{background:#E5F5EE;color:#1F6E4D}
 .bt-fb.bad{background:#FCEBEA;color:#A33B37}
@@ -121,7 +141,8 @@ const css = `
 .bt-bub.badsel{background:#F3B6B3;border-color:var(--bt-bad)!important;color:#fff}
 .bt-bub.pop{animation:btPop .35s forwards}
 @keyframes btPop{60%{transform:scale(1.25)}100%{transform:scale(1)}}
-.bt-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:var(--bt-navy);font-weight:700;border:2px solid var(--bt-orange);box-shadow:0 8px 24px rgba(30,43,77,.25);padding:10px 16px;border-radius:99px;font-size:14px;z-index:500;animation:btUp .3s;max-width:90vw;text-align:center}
+.bt-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:var(--bt-navy);font-weight:700;border:2px solid var(--bt-orange);box-shadow:0 8px 24px rgba(30,43,77,.25);padding:10px 16px;border-radius:99px;font-size:14px;z-index:500;animation:btToast .3s;width:max-content;max-width:86vw;text-align:center}
+@keyframes btToast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.bt *,.bt *::before,.bt *::after{animation:none!important;transition:none!important}}
 `;
 
@@ -129,6 +150,20 @@ let tick = 0;
 const b64 = (s) => { try { const t = atob(s); return t.slice(t.indexOf(':') + 1); } catch (e) { return ''; } };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmt = (sec) => { const neg = sec < 0; sec = Math.abs(Math.round(sec)); return (neg ? '+' : '') + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+
+/** 畫面文字：題庫 game.ui 沒寫的就用 Bates 原本的 */
+const UI_DEFAULT = {
+  heroIcons: '🩺💬📋',
+  heroTitle: '2 分鐘認識<br>Bates 三大影片模組',
+  openDb: '📚 打開圖書館資料庫',
+  ready: '我已經進到 Bates 資料庫了',
+  howto: '第 1 關：翻卡片，把影片拖進正確的模組櫃子<br>第 2～{last} 關：看情境、打開影片找答案',
+  masterTip: '**{min} 分鐘內完成、影片尋寶都一次答對**，還能拿到 🏆 挑戰達人！',
+  cardBack: 'BATES', cardBackSub: 'Visual Guide',
+  cardsTag: '第 1 關・影片收納櫃', cardsTitle: '把影片卡片拖進正確的櫃子', cardsIntro: '',
+  cardsIdle: '拖曳時，櫃子上方會跳出提示，告訴你這個櫃子收什麼影片。',
+  questTag: '影片尋寶'
+};
 
 function injectCss() {
   if (document.getElementById('bt-css')) return;
@@ -142,6 +177,14 @@ function injectCss() {
 export function batesRecapHtml(quest, md) {
   const g = quest.game || {};
   injectCss();
+  if (g.recap) {
+    const r = g.recap;
+    return `<div class="bt"><div class="bt-card" style="text-align:left">
+      <b>${md(r.title || '')}</b>
+      <div class="bt-mods">${(r.items || []).map((t) => `<div class="bt-mod"><div>${md(t)}</div></div>`).join('')}</div>
+      ${quest.resourceUrl ? `<a class="bt-btn ghost" style="margin-top:12px" href="${quest.resourceUrl}" target="_blank" rel="noopener">${md(r.link || '📚 圖書館資料庫入口')}</a>` : ''}
+    </div></div>`;
+  }
   return `<div class="bt"><div class="bt-card" style="text-align:left">
     <b>記住 Bates 三大模組 👇</b>
     <div class="bt-mods">${Object.values(g.mods || {}).map((m) => `<div class="bt-mod"><div class="bt-dot" style="background:${m.color}">${m.emoji}</div>
@@ -164,10 +207,13 @@ export function runBates(o) {
   const QUESTS = quest.questions.filter((q) => q.scene);
   if (!p.g) p.g = { phase: 'intro', loggedIn: false, order: shuffle(CARDS.map((_, i) => i)), ci: 0, placed: {}, cardErr: 0, q: 0, qStep: 'pick', opened: {}, qWrong: QUESTS.map(() => 0) };
   const S = p.g;
+  S.sub = S.sub || QUESTS.map(() => 0);
+  const UI = Object.assign({}, UI_DEFAULT, G.ui || {});
+  const fill = (t) => String(t || '').replace('{last}', QUESTS.length + 1).replace('{min}', Math.round(LIMIT / 60));
   Object.keys(MODS).forEach((k) => { S.placed[k] = S.placed[k] || 0; });
   const $ = (s) => stage.querySelector(s);
   const elapsed = () => (p.startedAt ? (Date.now() - p.startedAt) / 1000 : 0);
-  const toast = (t) => { const d = document.createElement('div'); d.className = 'bt-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); };
+  const toast = (t) => { document.querySelectorAll('.bt-toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'bt-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); };
 
   const hud = () => {
     const idx = S.phase === 'cards' ? 0 : S.q + 1;
@@ -189,25 +235,25 @@ export function runBates(o) {
   const render = () => {
     if (S.phase === 'intro') return renderIntro();
     if (S.phase === 'cards') return renderCards();
-    return renderQuest();
+    return QUESTS[S.q].steps ? renderHunt() : renderQuest();
   };
 
   /* ---------- 第 0 步：先進資料庫（不計時） ---------- */
   function renderIntro() {
     clearInterval(tick);
     stage.innerHTML = `<div class="bt bt-screen">
-      <div class="bt-card bt-hero"><div class="icons">🩺💬📋</div><h2>2 分鐘認識<br>Bates 三大影片模組</h2>
+      <div class="bt-card bt-hero"><div class="icons">${UI.heroIcons}</div><h2>${UI.heroTitle}</h2>
         <p class="muted">用你的手機闖 ${QUESTS.length + 1} 關，完成就能回活動頁抽獎！</p></div>
       <div class="bt-card">
         <span class="bt-tag">開始前・不計時</span>
         <h2 style="margin-top:8px">第 0 步：先進入資料庫</h2>
         <ol class="bt-howto">${(G.dbSteps || []).map((s) => `<li>${md(s)}</li>`).join('')}</ol>
-        ${quest.resourceUrl ? `<a class="bt-btn ghost" href="${esc(quest.resourceUrl)}" target="_blank" rel="noopener">📚 打開圖書館資料庫</a>` : ''}
-        <label class="bt-check"><input type="checkbox" id="btReady" ${S.loggedIn ? 'checked' : ''}> 我已經進到 Bates 資料庫了</label>
+        ${quest.resourceUrl ? `<a class="bt-btn ghost" href="${esc(quest.resourceUrl)}" target="_blank" rel="noopener">${esc(UI.openDb)}</a>` : ''}
+        <label class="bt-check"><input type="checkbox" id="btReady" ${S.loggedIn ? 'checked' : ''}> ${esc(UI.ready)}</label>
         <button class="bt-btn orange" id="btGo" ${S.loggedIn ? '' : 'disabled'}>開始挑戰 ▶（計時 ${Math.round(LIMIT / 60)} 分鐘）</button>
       </div>
       <div class="bt-card"><b>遊戲怎麼玩</b>
-        <p class="muted" style="margin-top:6px">第 1 關：翻卡片，把影片拖進正確的模組櫃子<br>第 2～${QUESTS.length + 1} 關：看情境、打開影片找答案<br>${md(quest.masterRule && quest.masterRule.timeLimitSec ? `**${Math.round(LIMIT / 60)} 分鐘內完成、影片尋寶都一次答對**，還能拿到 🏆 挑戰達人！` : '')}</p></div>
+        <p class="muted" style="margin-top:6px">${md(fill(UI.howto))}<br>${md(quest.masterRule && quest.masterRule.timeLimitSec ? fill(UI.masterTip) : '')}</p></div>
     </div>`;
     $('#btReady').onchange = (e) => { S.loggedIn = e.target.checked; save(); $('#btGo').disabled = !S.loggedIn; };
     $('#btGo').onclick = () => { sfx.click(); S.phase = 'cards'; p.startedAt = Date.now(); save(); render(); window.scrollTo({ top: 0 }); };
@@ -218,18 +264,18 @@ export function runBates(o) {
     if (S.ci >= CARDS.length) { S.phase = 'quest'; S.q = 0; S.qStep = 'pick'; save(); return render(); }
     const card = CARDS[S.order[S.ci]];
     stage.innerHTML = `<div class="bt">${hud()}<div class="bt-card bt-screen">
-      <div class="bt-head"><span class="bt-tag">第 1 關・影片收納櫃</span><span class="muted"><b>${S.ci + 1}</b> / ${CARDS.length}</span></div>
-      <h2 style="margin-top:8px">把影片卡片拖進正確的櫃子</h2>
-      <div class="bt-deck"><div class="bt-shadow b"></div><div class="bt-shadow"></div>
+      <div class="bt-head"><span class="bt-tag">${esc(UI.cardsTag)}</span><span class="muted"><b>${S.ci + 1}</b> / ${CARDS.length}</span></div>
+      <h2 style="margin-top:8px">${esc(UI.cardsTitle)}</h2>${UI.cardsIntro ? `<p class="muted" style="margin-top:-4px">${md(UI.cardsIntro)}</p>` : ''}
+      <div class="bt-deck ${Object.keys(MODS).length > 3 ? 'short' : ''}"><div class="bt-shadow b"></div><div class="bt-shadow"></div>
         <div class="bt-g" id="btCard"><div class="inner">
-          <div class="bt-face back"><b>BATES</b><span style="font-size:12px;opacity:.7;margin-top:4px">Visual Guide</span></div>
-          <div class="bt-face front"><div class="zh">${esc(card.zh)}</div><div class="en">${esc(card.en)}</div><div class="grab">✋ 按住拖到下方櫃子（也可以直接點櫃子）</div></div>
+          <div class="bt-face back"><b>${esc(UI.cardBack)}</b><span style="font-size:12px;opacity:.7;margin-top:4px">${esc(UI.cardBackSub)}</span></div>
+          <div class="bt-face front"><div class="zh ${card.zh.length > 12 ? 'long' : ''}">${esc(card.zh)}</div>${card.en ? `<div class="en">${esc(card.en)}</div>` : ''}<div class="grab">✋ 按住拖到下方櫃子（也可以直接點櫃子）</div></div>
         </div></div></div>
-      <div class="bt-cabs">${Object.entries(MODS).map(([k, m]) => `<div class="bt-cab" data-m="${k}" style="background:${m.color}" role="button" tabindex="0" aria-label="放進${esc(m.name)}">
+      <div class="bt-cabs n${Object.keys(MODS).length}">${Object.entries(MODS).map(([k, m], i, all) => `<div class="bt-cab ${tipSide(i, all.length)}" data-m="${k}" style="background:${m.color}" role="button" tabindex="0" aria-label="放進${esc(m.name)}">
         <div class="bt-tip">${md(m.hint)}</div><span class="cnt">${S.placed[k]}</span>
         <div class="ico">${m.emoji}</div><div class="nm">${esc(m.name)}</div><div class="en">${esc(m.en)}</div>
         <div class="bt-drawers"><div class="bt-drawer"></div><div class="bt-drawer"></div><div class="bt-drawer"></div></div></div>`).join('')}</div>
-      <div class="bt-fb" id="btFb">拖曳時，櫃子上方會跳出提示，告訴你這個櫃子收什麼影片。</div>
+      <div class="bt-fb" id="btFb">${md(UI.cardsIdle)}</div>
     </div></div>`;
     startTick();
     const g = $('#btCard');
@@ -239,6 +285,12 @@ export function runBates(o) {
       c.addEventListener('click', () => { if (!g.dataset.busy) drop(g, card, c); });
       c.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !g.dataset.busy) { e.preventDefault(); drop(g, card, c); } });
     });
+  }
+
+  /** 提示框靠左／靠右，免得跑出畫面（3 個一排；5 個時是 3＋2） */
+  function tipSide(i, n) {
+    if (n === 5) return i === 0 || i === 3 ? 'tl' : i === 2 || i === 4 ? 'tr' : '';
+    return i % 3 === 0 ? 'tl' : i % 3 === 2 || i === n - 1 ? 'tr' : '';
   }
 
   function setupDrag(g, card) {
@@ -304,7 +356,7 @@ export function runBates(o) {
     const mod = b64(Q.mod);
     const opened = !!S.opened[S.q];
     let html = `<div class="bt">${hud()}<div class="bt-screen" style="display:grid;gap:12px">
-      <div><span class="bt-tag">第 ${S.q + 2} 關・影片尋寶</span></div>
+      <div><span class="bt-tag">第 ${S.q + 2} 關・${esc(UI.questTag)}</span></div>
       <div class="bt-scene"><div class="lbl">📍 臨床情境</div><p>${md(Q.scene)}</p></div>`;
     if (S.qStep === 'pick') {
       html += `<div class="bt-card"><h2>要去哪個模組找影片？</h2>
@@ -413,7 +465,10 @@ export function runBates(o) {
     $('#btEx').innerHTML = `<div class="bt-explain">✅ <b>答對了！</b>${md(Q.explain)}</div>
       <button type="button" class="bt-btn orange" id="btNext" style="margin-top:12px">${last ? '完成挑戰 🎉' : '下一關 ▶'}</button>`;
     $('#btNext').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('#btNext').onclick = () => {
+    $('#btNext').onclick = () => nextLevel(last);
+  }
+
+  function nextLevel(last) {
       sfx.click();
       if (!last) { S.q++; S.qStep = 'pick'; save(); render(); window.scrollTo({ top: 0 }); return; }
       clearInterval(tick);
@@ -423,7 +478,95 @@ export function runBates(o) {
       const limit = quest.masterRule && quest.masterRule.timeLimitSec;
       const master = (!limit || durationSec <= limit) && S.qWrong.every((n) => n === 0);
       o.onFinish({ answers, durationSec, master });
+  }
+
+  /* ---------- 尋寶關（questions[].steps）：關鍵字 → 前往搜尋 → 小題 A/B/C ---------- */
+  function renderHunt() {
+    const Q = QUESTS[S.q];
+    const steps = Q.steps;
+    const si = S.sub[S.q] || 0;
+    const opened = !!S.opened[S.q];
+    const optText = (st, id) => {
+      if (st.kind === 'mod') { const m = MODS[id] || {}; return `${m.emoji || ''} ${esc(m.name || id)} ${esc(m.en || '')}`; }
+      const x = (st.options || []).find((y) => y.id === id);
+      return x ? md(x.text) : esc(id);
     };
+    let html = `<div class="bt">${hud()}<div class="bt-screen" style="display:grid;gap:12px">
+      <div><span class="bt-tag">第 ${S.q + 2} 關・${esc(Q.tag || UI.questTag)}</span></div>
+      <div class="bt-scene"><div class="lbl">📍 情境</div><p>${md(Q.scene)}</p></div>
+      <div class="bt-card">
+        <div class="bt-kw"><span class="lbl">搜尋關鍵字</span><code id="btKw">${esc(Q.keyword)}</code><button type="button" id="btCopy">📋 複製</button></div>
+        <a class="bt-btn orange" href="${esc(Q.url)}" target="_blank" rel="noopener" id="btGoUtd">📲 前往 UpToDate 搜尋</a>
+        <p class="muted" style="text-align:center;font-size:12.5px">會另開分頁並帶入關鍵字，看完請切回這個分頁作答</p>
+        ${opened ? '' : '<button type="button" class="bt-link" id="btSkip">連結打不開？直接作答</button>'}
+      </div>
+      <div id="btQa" style="display:grid;gap:12px" ${opened ? '' : 'hidden'}>`;
+    steps.forEach((st, i) => {
+      if (i < si) html += `<div class="bt-done"><b>✅ ${esc(st.id)}</b><span>${optText(st, b64(st.answer))}</span></div>`;
+    });
+    if (si < steps.length) {
+      const st = steps[si];
+      html += `<div class="bt-card bt-screen" id="btStep"><h2><span class="bt-sub">${esc(st.id)}</span>${md(st.text)}</h2>
+        ${st.hint ? `<div class="bt-task">🔍 任務提示：${md(st.hint)}</div>` : ''}
+        ${st.kind === 'mod'
+          ? `<div class="bt-pick">${Object.entries(MODS).map(([k, m]) => `<button type="button" data-o="${k}"><span class="bt-dot" style="background:${m.color}">${m.emoji}</span><span>${esc(m.name)}<small>${esc(m.en)}</small></span></button>`).join('')}</div>`
+          : `<div class="bt-opts">${st.options.map((x) => `<button type="button" data-o="${esc(x.id)}">${md(x.text)}</button>`).join('')}</div>`}
+      </div>`;
+    } else {
+      const last = S.q >= QUESTS.length - 1;
+      html += `<div class="bt-card"><div class="bt-explain" style="margin-top:0">✅ <b>這關全部答對！</b>${md(Q.explain || '')}</div>
+        <button type="button" class="bt-btn orange" id="btNext" style="margin-top:12px">${last ? '完成挑戰 🎉' : '下一關 ▶'}</button></div>`;
+    }
+    stage.innerHTML = html + '</div></div></div>';
+    startTick();
+
+    const copyBtn = $('#btCopy');
+    copyBtn.onclick = async () => {
+      sfx.click();
+      let ok = false;
+      try { await navigator.clipboard.writeText(Q.keyword); ok = true; } catch (e) {
+        const t = document.createElement('textarea');
+        t.value = Q.keyword; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(t); t.select();
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+        t.remove();
+      }
+      if (ok) { copyBtn.textContent = '✅ 已複製'; copyBtn.classList.add('ok'); setTimeout(() => { copyBtn.textContent = '📋 複製'; copyBtn.classList.remove('ok'); }, 1800); }
+      else { const r = document.createRange(); r.selectNodeContents($('#btKw')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('請長按關鍵字複製'); }
+    };
+    const reveal = () => {
+      if (S.opened[S.q]) return;
+      S.opened[S.q] = true;
+      save();
+      $('#btQa').hidden = false;
+      $('#btSkip')?.remove();
+      setTimeout(() => $('#btQa').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    };
+    $('#btGoUtd').addEventListener('click', () => setTimeout(reveal, 400));
+    $('#btSkip')?.addEventListener('click', reveal);
+
+    if (si >= steps.length) { $('#btNext').onclick = () => nextLevel(S.q >= QUESTS.length - 1); return; }
+    const st = steps[si];
+    const right = b64(st.answer);
+    stage.querySelectorAll('#btStep button[data-o]').forEach((b) => { b.onclick = () => {
+      if (b.dataset.o === right) {
+        sfx.win();
+        b.classList.add('right');
+        stage.querySelectorAll('#btStep button[data-o]').forEach((x) => { x.disabled = true; });
+        setTimeout(() => {
+          S.sub[S.q] = si + 1;
+          save();
+          renderHunt();
+          setTimeout(() => ($('#btStep') || $('#btNext'))?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+        }, 650);
+      } else {
+        S.qWrong[S.q]++;
+        save();
+        sfx.lose();
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        toast('再想想！看看任務提示 👀');
+      }
+    }; });
   }
 
   render();
