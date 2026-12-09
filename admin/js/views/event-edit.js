@@ -180,7 +180,7 @@ export async function render(root, [eventId], app) {
 
     <section class="card" id="s-promo">
       <h2 class="card-title"><span><span class="num">7</span>活動回饋與推廣產品</span></h2>
-      <p class="muted small" style="margin-top:-6px">參與者抽完獎會看到「📝 前往活動回饋」。問卷先問整體感受，再請他針對<b>體驗過的產品</b>回饋：有體驗任務的活動自動帶入他完成任務的產品；沒有任務的活動由他自己勾選（選項＝任務產品＋下方推廣產品）。沒體驗到的產品會列在「有興趣了解哪些」。<br>
+      <p class="muted small" style="margin-top:-6px">參與者抽完獎會看到「📝 前往活動回饋」。問卷先問整體感受，再請他勾選<b>體驗過的產品</b>並逐一回饋：有體驗任務的活動，選項是<b>這次全部的任務產品</b>（完成過任務的會先勾好、一定要填），下方的推廣產品不會出現；沒有任務的活動，選項才是下方的推廣產品。沒勾的產品會列在「有興趣了解哪些」。<br>
         勾了「想更進一步」或「有興趣了解」，會自動用登記資料建立潛在客戶，不用再填一次。是否「已購買」會影響可選的項目（推薦採購／試用 vs. 推薦續訂／教育訓練）。</p>
       <div class="mgrid" id="promoList"></div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--gray-200)">

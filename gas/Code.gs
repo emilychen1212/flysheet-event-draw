@@ -53,6 +53,7 @@ function routes_() {
     'clientDbs.save': { fn: apiClientDbsSave_ },
     'public.taskState': { pub: true, fn: apiPublicTaskState_ },
     'public.selectDbs': { pub: true, fn: apiPublicSelectDbs_ },
+    'public.openTask': { pub: true, fn: apiPublicOpenTask_ },
     'public.completeTask': { pub: true, fn: apiPublicCompleteTask_ },
     'public.questState': { pub: true, fn: apiPublicQuestState_ },
     'public.questSubmit': { pub: true, fn: apiPublicQuestSubmit_ },

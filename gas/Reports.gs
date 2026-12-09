@@ -102,7 +102,7 @@ function apiReportsGet_(p, user) {
   };
 }
 
-/** 體驗任務成果：各資料庫被選擇人數、各任務完成率、流失點（不含測試資料） */
+/** 體驗任務成果：各資料庫點進任務的人數、各任務完成率、流失點（不含測試資料） */
 function taskReport_(ev, people) {
   var tasks = eventTasksOf_(ev.eventId);
   if (!tasks.length) return null;
@@ -113,10 +113,16 @@ function taskReport_(ev, people) {
   where_('TaskCompletions', function (c) { return c.eventId === ev.eventId && !c.isTest && ids[c.participantId]; })
     .forEach(function (c) { (done[c.eventTaskId] = done[c.eventTaskId] || {})[c.participantId] = 1; });
   var picked = {};
-  // 有必做任務的資料庫，每位參加者都一定會做，算成都有選
+  var mark = function (d, pid) { (picked[dbKey_(d)] = picked[dbKey_(d)] || {})[pid] = 1; };
+  // 點進任務的人：有點過（selectedDbs）＋有完成過該產品任務的人；必做任務的資料庫，每位參加者都算
   var requiredDbs = tasks.filter(function (t) { return t.required; }).map(function (t) { return t.dbName; });
+  var dbOfTask = {};
+  tasks.forEach(function (t) { dbOfTask[t.eventTaskId] = t.dbName; });
   people.forEach(function (x) {
-    (x.selectedDbs || []).concat(requiredDbs).forEach(function (d) { (picked[dbKey_(d)] = picked[dbKey_(d)] || {})[x.participantId] = 1; });
+    (x.selectedDbs || []).concat(requiredDbs).forEach(function (d) { mark(d, x.participantId); });
+  });
+  Object.keys(done).forEach(function (tid) {
+    if (dbOfTask[tid]) Object.keys(done[tid]).forEach(function (pid) { mark(dbOfTask[tid], pid); });
   });
   var dbNames = [];
   var seenDb = {};

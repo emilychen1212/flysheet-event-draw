@@ -3,7 +3,7 @@
  * 抽完獎在結果卡片放「前往活動回饋」按鈕，點了用全螢幕面板開問卷（底下的中獎畫面保留，方便領獎）。
  *   A. 整體感受（表情 5 級）
  *   B. 體驗過的產品：幫助程度（表情 5 級）、之後會使用嗎、想更進一步（選填）
- *      有體驗任務 → 自動列出完成任務的產品；沒有任務 → 參加者先勾選今天體驗了哪些
+ *      列出這次活動全部的產品讓參加者勾選；完成過任務的產品預先勾好（鎖定，一定要填）
  *   C. 其他產品有興趣了解哪些（選填）
  *   D. 想對我們說的話（選填）
  */
@@ -88,7 +88,7 @@ async function openSurvey(o, onDone) {
 
   const id = ++seq;
   const products = st.products || [];
-  const pick = !st.experienced; // 沒有任務：讓參加者自己勾
+  const fixed = new Set(st.experienced || []); // 完成過任務的產品：預先勾好、不能取消
   const byName = Object.fromEntries(products.map((p) => [p.name, p]));
   panel.innerHTML = `${closeBtn}
     <div class="fb-head"><span class="spark">📝</span><h2>活動回饋</h2>
@@ -96,8 +96,8 @@ async function openSurvey(o, onDone) {
     <form class="p-form fb-form" novalidate>
       <section class="fb-sec"><div class="p-field"><span class="lbl">今天的活動，整體感受如何？<span class="req">*</span></span>${scaleHtml('overall' + id, OVERALL, '整體感受')}</div></section>
       ${products.length ? `<section class="fb-sec">
-        ${pick ? `<div class="p-field"><span class="lbl">今天有體驗到哪些產品？<em>（可複選）</em></span>${chipsHtml('exp', products.map((p) => [p.name, p.name]))}</div>`
-          : '<div class="fb-sub">您今天體驗了這些產品</div>'}
+        <div class="p-field"><span class="lbl">今天有體驗到哪些產品？<em>（可複選）</em></span>${chipsHtml('exp', products.map((p) => [p.name, p.name]))}
+          ${fixed.size ? '<div class="fb-hint">已完成任務的產品幫您勾好了，也可以再勾其他有體驗到的</div>' : ''}</div>
         <div class="fb-prods"></div>
       </section>
       <section class="fb-sec" data-others hidden><div class="p-field"><span class="lbl">其他產品，有興趣了解哪些？<em>（選填，可複選）</em></span><div data-others-chips></div></div></section>` : ''}
@@ -112,7 +112,8 @@ async function openSurvey(o, onDone) {
   const prodBox = f.querySelector('.fb-prods');
   const othersSec = f.querySelector('[data-others]');
 
-  const experienced = () => pick ? [...f.querySelectorAll('input[name=exp]:checked')].map((i) => i.value) : st.experienced;
+  f.querySelectorAll('input[name=exp]').forEach((i) => { if (fixed.has(i.value)) { i.checked = true; i.disabled = true; } });
+  const experienced = () => [...f.querySelectorAll('input[name=exp]:checked')].map((i) => i.value);
   const renderProducts = () => {
     const names = experienced();
     // 保留已經填的答案：只新增／移除卡片

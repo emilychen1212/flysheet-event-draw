@@ -3,7 +3,8 @@
  * 抽完獎拿到 feedbackToken →「前往活動回饋」→ 問卷：
  *   A. 整體感受（1～5）
  *   B. 每個體驗過的產品：幫助程度（1～5）、之後會使用嗎、想更進一步（複選，選填）
- *      有體驗任務的活動：自動列出完成過任務的產品；沒有任務的活動：參加者自己勾選
+ *      產品清單＝這次活動全部的任務產品（不含推廣產品）；完成過任務的產品預先勾好且必填，其他可自己加勾
+ *      沒有任務的活動才改用「推廣產品」當清單
  *   C. 其他產品有興趣了解哪些（複選，選填）
  *   D. 想對我們說的話（選填）
  * B 的「想更進一步」與 C 的勾選，會用登記資料自動建立潛在客戶（Leads），不用再填一次聯絡方式。
@@ -44,7 +45,10 @@ function feedbackDone_(ev, s) {
   }).length > 0;
 }
 
-/** 活動的產品清單：任務的資料庫（依任務順序）＋推廣產品；判斷貴單位是否已採購 */
+/**
+ * 活動的產品清單：有任務 → 只列任務的資料庫（依任務順序）；沒有任務 → 推廣產品。
+ * 判斷貴單位是否已採購：客戶訂購的資料庫（推廣產品另外看自己勾的「已採購」）。
+ */
 function feedbackProducts_(ev) {
   var owned = {};
   clientDbsOf_(ev.clientId).forEach(function (x) { owned[dbKey_(x.dbName)] = true; });
@@ -56,7 +60,9 @@ function feedbackProducts_(ev) {
     seen[k] = list.length + 1;
     list.push({ name: name, owned: o === undefined ? !!owned[k] : !!o });
   };
-  eventTasksOf_(ev.eventId).forEach(function (t) { add(t.dbName); });
+  var tasks = hasTasks_(ev) ? eventTasksOf_(ev.eventId) : [];
+  tasks.forEach(function (t) { add(t.dbName); });
+  if (tasks.length) return list;
   (ev.promoProducts || []).forEach(function (p) {
     var k = dbKey_(p.name);
     if (seen[k]) { if (p.owned) list[seen[k] - 1].owned = true; return; }
@@ -65,7 +71,7 @@ function feedbackProducts_(ev) {
   return list;
 }
 
-/** 參加者完成過任務的產品（沒有任務或沒登記 → null，改由參加者自己勾選） */
+/** 參加者完成過任務的產品（問卷預先勾好、必填；沒有任務或沒登記 → null） */
 function experiencedProducts_(ev, participantId) {
   if (!participantId || !hasTasks_(ev)) return null;
   var done = {};

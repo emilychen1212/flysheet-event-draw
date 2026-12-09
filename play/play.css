@@ -370,3 +370,27 @@ button, a, label, .p-btn, .t-keys, .t-pin, .chip, .p-opt, .t-db, .g-cc .dial, .g
 .t-keys button { user-select: none; -webkit-user-select: none; }
 
 .t-db .nm .cnt { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+
+/* 任務頁：一頁列出全部產品與任務 */
+.t-rules { border-radius: 16px; padding: 16px; background: #fffaf6; border: 1.5px solid var(--orange-300); display: grid; gap: 8px; }
+.t-rules-hd { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--orange-600); }
+.t-rules-main { font-size: 18px; font-weight: 700; color: var(--navy-800); line-height: 1.5; }
+.t-rules-note { font-size: 13.5px; color: var(--gray-700); }
+.t-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.t-chip { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--navy-50); color: var(--navy-700); border: 1px solid var(--navy-100); }
+.t-chip.req { background: var(--orange-100); color: var(--orange-600); border-color: var(--orange-300); }
+.t-chip.plain { background: #fff; color: var(--text-muted); border-color: var(--gray-200); font-weight: 500; }
+.t-prods { display: grid; gap: 14px; }
+.t-prod { border: 1.5px solid var(--gray-200); border-radius: 16px; padding: 14px; display: grid; gap: 10px; background: var(--gray-50); }
+.t-prod.req { border-color: var(--orange-300); box-shadow: inset 4px 0 0 var(--accent); }
+.t-prod.done { border-color: #cfe8d9; background: #f4faf6; box-shadow: none; }
+.t-prod-hd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.t-prod-hd .nm { font-weight: 700; font-size: 18px; color: var(--navy-800); margin-right: auto; }
+.t-prod-hd .tag { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--gray-100); color: var(--gray-700); }
+.t-prod-hd .tag.req { background: var(--orange-100); color: var(--orange-600); }
+.t-prod-hd .cnt { font-size: 12px; color: var(--text-muted); }
+.t-prod-in { margin: -4px 0 0; font-size: 13.5px; color: var(--gray-700); line-height: 1.55; }
+.t-prod .t-card { background: #fff; }
+.t-prod .t-card.done { background: #f4faf6; }
+.fb-hint { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+.fb-sheet .chip input:disabled + span { opacity: 1; cursor: default; }

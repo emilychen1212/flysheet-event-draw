@@ -173,15 +173,15 @@ export async function render(root, [eventId], app) {
         <div class="stat"><span class="v">${r.tasks.eligible}</span><span class="l">達到抽獎門檻</span><span class="hint">${pct(r.tasks.registered ? r.tasks.eligible / r.tasks.registered : null)}</span></div>
         <div class="stat"><span class="v">${r.tasks.notEligible}</span><span class="l">未達門檻（流失）</span></div>
       </div>
-      <h3 class="rsub">各資料庫被選擇的人數</h3>
-      <div class="table-wrap"><table class="table"><thead><tr><th>資料庫</th><th class="num">選擇人數</th><th class="num">比例</th><th style="width:40%"></th></tr></thead>
+      <h3 class="rsub">各資料庫點進任務的人數</h3>
+      <div class="table-wrap"><table class="table"><thead><tr><th>資料庫</th><th class="num">點進人數</th><th class="num">比例</th><th style="width:40%"></th></tr></thead>
         <tbody>${r.tasks.dbs.map((d) => `<tr><td><b>${esc(d.dbName)}</b></td><td class="num">${d.selected}</td><td class="num">${pct(d.rate)}</td>
           <td><span class="rtrack"><i style="width:${d.rate ? (d.rate * 100).toFixed(1) : 0}%"></i></span></td></tr>`).join('')}</tbody></table></div>
       <h3 class="rsub">各任務完成率</h3>
-      <div class="table-wrap"><table class="table"><thead><tr><th>資料庫</th><th>任務</th><th class="num">應完成人數</th><th class="num">完成</th><th class="num">完成率</th><th class="num">選了但未完成</th></tr></thead>
+      <div class="table-wrap"><table class="table"><thead><tr><th>資料庫</th><th>任務</th><th class="num">應完成人數</th><th class="num">完成</th><th class="num">完成率</th><th class="num">點進但未完成</th></tr></thead>
         <tbody>${r.tasks.tasks.map((t) => `<tr><td><b>${esc(t.dbName)}</b></td><td>${esc(t.title)} ${t.required ? '<span class="badge orange">必做</span>' : '<span class="badge">選做</span>'}</td>
           <td class="num">${t.denominator}</td><td class="num">${t.completed}</td><td class="num"><b>${pct(t.rate)}</b></td><td class="num">${t.dropped}</td></tr>`).join('')}</tbody></table></div>
-      <p class="muted small" style="margin:8px 0 0">必做任務的「應完成人數」是全部登記者；選做任務是有選擇該資料庫的人。</p>
+      <p class="muted small" style="margin:8px 0 0">「點進」是參加者在任務頁點了前往連結、開始挑戰或完成按鈕（完成過也算）。必做任務的「應完成人數」是全部登記者；選做任務是點進該資料庫任務的人。</p>
     </section>` : ''}
 
     ${r.quests ? questSectionHtml(r.quests, banks) : ''}
@@ -269,10 +269,10 @@ export async function render(root, [eventId], app) {
         { name: '潛在客戶名單', rows: d.leads.map(lead), widths: [20, 14, 20, 10, 30, 10, 22, 26, 14, 30] },
         ...(r.tasks ? [{ name: '體驗任務', aoa: [
           ['登記人數', r.tasks.registered], ['達到抽獎門檻', r.tasks.eligible, pct(r.tasks.registered ? r.tasks.eligible / r.tasks.registered : null)], ['未達門檻（流失）', r.tasks.notEligible], [],
-          ['資料庫', '選擇人數', '比例'], ...r.tasks.dbs.map((x) => [x.dbName, x.selected, pct(x.rate)]), [],
-          ['資料庫', '任務', '必做／選做', '應完成人數', '完成', '完成率', '選了但未完成'],
+          ['資料庫', '點進人數', '比例'], ...r.tasks.dbs.map((x) => [x.dbName, x.selected, pct(x.rate)]), [],
+          ['資料庫', '任務', '必做／選做', '應完成人數', '完成', '完成率', '點進但未完成'],
           ...r.tasks.tasks.map((t) => [t.dbName, t.title, t.required ? '必做' : '選做', t.denominator, t.completed, pct(t.rate), t.dropped]), [],
-          ['說明', '必做任務的應完成人數是全部登記者；選做任務是有選擇該資料庫的人。不含測試資料。']
+          ['說明', '點進＝參加者點了該資料庫任務的前往連結、開始挑戰或完成按鈕（完成過也算）。必做任務的應完成人數是全部登記者；選做任務是點進該資料庫任務的人。不含測試資料。']
         ], widths: [16, 40, 12, 12, 8, 10, 14] }] : []),
         ...(r.quests ? [{ name: '任務紀錄', aoa: [
           ...r.quests.flatMap((q) => [

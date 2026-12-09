@@ -366,6 +366,22 @@ function apiPublicSelectDbs_(p) {
   return taskStateOut_(o.ev, person);
 }
 
+/**
+ * 參加者第一次點進某個產品的任務（前往連結／開始挑戰／按完成）→ 記到 selectedDbs，報表看「點進任務的人數」。
+ * 只做追加、不影響抽獎資格；舊版「先選資料庫」頁面的 public.selectDbs 保留相容。
+ */
+function apiPublicOpenTask_(p) {
+  var o = loadOpenEvent_(p.eventCode);
+  if (!hasTasks_(o.ev)) throw appError_('這個活動沒有體驗任務');
+  var person = participantFromToken_(o.ev, p.pt);
+  var task = eventTasksOf_(o.ev.eventId).filter(function (t) { return t.eventTaskId === p.eventTaskId; })[0];
+  if (!task) return { ok: true };
+  var dbs = person.selectedDbs || [];
+  if (dbs.some(function (d) { return dbKey_(d) === dbKey_(task.dbName); })) return { ok: true };
+  update_('Participants', person.participantId, { selectedDbs: dbs.concat([task.dbName]) });
+  return { ok: true };
+}
+
 /** 完成任務：self_check 直接記錄；staff_pin 比對 PIN（後端雜湊比對，有輸錯鎖定） */
 function apiPublicCompleteTask_(p) {
   var o = loadOpenEvent_(p.eventCode);

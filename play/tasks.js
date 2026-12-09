@@ -1,5 +1,6 @@
 /**
- * 前台體驗任務：選擇資料庫 → 任務卡 → 驗證（工作人員 PIN／自行勾選）→ 達到門檻 → 抽獎
+ * 前台體驗任務：一頁列出所有產品與任務（依產品分組）→ 驗證（工作人員 PIN／自行勾選）→ 達到門檻 → 抽獎
+ * 不用先選資料庫；參加者第一次點進某個選做產品的任務時，記錄下來給報表用（public.openTask）。
  * 進度與資格一律由後端回傳，前端只負責顯示；PIN 由後端比對。
  */
 import { api, getToken } from '../assets/js/api.js';
@@ -39,14 +40,24 @@ export function renderTasks(stage, o) {
   const ev = o.data.event;
   const tasks = o.data.tasks || [];
   let state = o.state;
-  const dbs = [];
+  // 依產品分組（照任務順序）
+  const groups = [];
   tasks.forEach((t) => {
-    let d = dbs.find((x) => dbKey(x.dbName) === dbKey(t.dbName));
-    if (!d) { d = { dbName: t.dbName, intro: t.dbIntro, required: false, count: 0 }; dbs.push(d); }
-    d.count++;
-    if (t.required) d.required = true;
-    if (!d.intro && t.dbIntro) d.intro = t.dbIntro;
+    let g = groups.find((x) => dbKey(x.dbName) === dbKey(t.dbName));
+    if (!g) { g = { dbName: t.dbName, intro: '', tasks: [] }; groups.push(g); }
+    g.tasks.push(t);
+    if (!g.intro && t.dbIntro) g.intro = t.dbIntro;
   });
+
+  // 參加者點進過哪些產品（報表用；必做的產品本來就算，不用記）
+  const opened = new Set((state.selectedDbs || []).map(dbKey));
+  const markOpen = (t) => {
+    if (!t || t.required) return;
+    const k = dbKey(t.dbName);
+    if (opened.has(k)) return;
+    opened.add(k);
+    api('public.openTask', { eventCode: o.code, pt: o.pt, eventTaskId: t.eventTaskId }).catch(() => {});
+  };
 
   const apply = (st) => {
     state = st;
@@ -54,76 +65,73 @@ export function renderTasks(stage, o) {
     list();
   };
 
-  /* ---------- 步驟 1：選擇想體驗的資料庫 ---------- */
-  const choose = () => {
-    const chosen = new Set((state.selectedDbs || dbs.filter((d) => d.required).map((d) => d.dbName)).map(dbKey));
-    stage.innerHTML = `<div class="panel t-panel">
-      <div class="t-step">步驟 1／2</div>
-      <h2>選擇想體驗的資料庫 🔍</h2>
-      <p class="lead">可以複選。${esc(rulesText(state.progress))}。</p>
-      <div class="t-dbs">${dbs.map((d) => `<label class="t-db ${d.required ? 'req' : ''}">
-        <input type="checkbox" value="${esc(d.dbName)}" ${chosen.has(dbKey(d.dbName)) || d.required ? 'checked' : ''} ${d.required ? 'disabled' : ''}>
-        <span class="box"><span class="nm">${esc(d.dbName)}${d.required ? '<em>必做</em>' : ''}${d.count > 1 ? `<small class="cnt">${d.count} 個任務</small>` : ''}</span>${d.intro ? `<span class="in">${esc(d.intro)}</span>` : ''}</span>
-      </label>`).join('')}</div>
-      <div id="tErr"></div>
-      <button class="p-btn" id="tNext">下一步：查看任務</button>
-    </div>`;
-    stage.querySelector('#tNext').onclick = async (e) => {
-      const btn = e.currentTarget;
-      const picked = Array.from(stage.querySelectorAll('.t-db input:checked')).map((i) => i.value);
-      if (!picked.length) { stage.querySelector('#tErr').innerHTML = '<div class="p-err">請至少選擇一個資料庫</div>'; return; }
-      btn.classList.add('busy');
-      try { apply(await api('public.selectDbs', { eventCode: o.code, pt: o.pt, dbs: picked })); } catch (err) { handleErr(err, stage.querySelector('#tErr')); } finally { btn.classList.remove('busy'); }
-    };
-    window.scrollTo({ top: 0 });
+  const taskCard = (t, showTag, optTag, done) => {
+    const ok = done.has(t.eventTaskId);
+    const tags = (showTag ? (t.required ? '<span class="tag req">必做</span>' : `<span class="tag">${optTag}</span>`) : '')
+      + (ok ? '<span class="tag ok">✓ 已完成</span>' : '');
+    return `<article class="t-card ${ok ? 'done' : ''}" data-id="${esc(t.eventTaskId)}">
+      ${tags ? `<div class="t-top">${tags}</div>` : ''}
+      <h3>${esc(t.title)}</h3>
+      ${t.description ? `<p>${esc(t.description)}</p>` : ''}
+      ${t.url ? `<a class="t-open" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.actionText || '前往 ' + t.dbName)} ${ARROW}</a>` : ''}
+      ${ok ? '' : t.verifyMethod === 'quest'
+        ? `<a class="p-btn navy t-verify t-quest" href="../quest/?event=${encodeURIComponent(o.code)}&task=${encodeURIComponent(t.eventTaskId)}">開始挑戰 🔍</a>`
+        : t.verifyMethod === 'staff_pin'
+        ? '<button class="p-btn navy t-verify" data-pin>完成了！交給工作人員核銷</button>'
+        : '<button class="p-btn navy t-verify" data-self>我完成了</button>'}
+    </article>`;
   };
 
-  /* ---------- 步驟 2：任務卡 ---------- */
+  /* ---------- 任務頁：一頁看完所有產品和任務 ---------- */
   const list = () => {
-    const sel = new Set((state.selectedDbs || []).concat(dbs.filter((d) => d.required).map((d) => d.dbName)).map(dbKey));
     const done = new Set(state.progress.completed);
-    const shown = tasks.filter((t) => t.required || sel.has(dbKey(t.dbName)));
     const p = state.progress;
     const total = Math.max(1, (p.requiredTotal || 0) + (p.optionalNeed || 0));
     const pct = p.eligible ? 100 : Math.round(Math.max(0, Math.min(1, (total - p.need) / total)) * 100);
-    const optTag = p.optionalNeed ? `選做（任選 ${p.optionalNeed} 個）` : '選做（可不做）';
+    const optTag = p.optionalNeed ? `選做・任選 ${p.optionalNeed} 個` : '選做（可不做）';
+    const chips = [
+      p.requiredTotal ? `<span class="t-chip req">必做 ${p.requiredTotal} 個</span>` : '',
+      p.optionalNeed ? `<span class="t-chip">選做任選 ${p.optionalNeed} 個${p.optionalTotal > p.optionalNeed ? `（共 ${p.optionalTotal} 個可挑）` : ''}</span>` : ''
+    ].join('');
     stage.innerHTML = `<div class="panel t-panel">
-      <div class="t-step">步驟 2／2</div>
+      <div class="t-rules">
+        <div class="t-rules-hd">🎯 抽獎條件</div>
+        <div class="t-rules-main">${esc(rulesText(p))}</div>
+        <div class="t-chips">${chips}<span class="t-chip plain">共 ${groups.length} 個產品、${tasks.length} 個任務</span></div>
+        ${p.optionalNeed && p.optionalTotal > p.optionalNeed ? `<div class="t-rules-note">選做不用全部完成，挑有興趣的 ${p.optionalNeed} 個就好！</div>` : ''}
+      </div>
       <div class="t-progress ${p.eligible ? 'ok' : ''}">
         <div class="t-ptext">${progressText(p)}</div>
         <div class="t-bar"><i style="width:${pct}%"></i></div>
-        <div class="t-rule">${esc(rulesText(p))}</div>
       </div>
       ${p.eligible ? '<button class="p-btn t-go" id="tGo">開始抽獎！</button>' : ''}
-      <div class="t-cards">${shown.map((t) => {
-        const ok = done.has(t.eventTaskId);
-        return `<article class="t-card ${ok ? 'done' : ''} ${t.required ? 'req' : ''}" data-id="${esc(t.eventTaskId)}">
-          <div class="t-top"><span class="db">${esc(t.dbName)}</span>${t.required ? '<span class="tag req">必做</span>' : `<span class="tag">${optTag}</span>`}${ok ? '<span class="tag ok">✓ 已完成</span>' : ''}</div>
-          <h3>${esc(t.title)}</h3>
-          ${t.description ? `<p>${esc(t.description)}</p>` : ''}
-          ${t.url ? `<a class="t-open" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.actionText || '前往 ' + t.dbName)} ${ARROW}</a>` : ''}
-          ${ok ? '' : t.verifyMethod === 'quest'
-            ? `<a class="p-btn navy t-verify t-quest" href="../quest/?event=${encodeURIComponent(o.code)}&task=${encodeURIComponent(t.eventTaskId)}">開始挑戰 🔍</a>`
-            : t.verifyMethod === 'staff_pin'
-            ? '<button class="p-btn navy t-verify" data-pin>完成了！交給工作人員核銷</button>'
-            : '<button class="p-btn navy t-verify" data-self>我完成了</button>'}
-        </article>`;
+      <div class="t-prods">${groups.map((g) => {
+        const allReq = g.tasks.every((t) => t.required);
+        const allOpt = g.tasks.every((t) => !t.required);
+        const doneN = g.tasks.filter((t) => done.has(t.eventTaskId)).length;
+        const tag = allReq ? '<span class="tag req">必做</span>' : allOpt ? `<span class="tag">${optTag}</span>` : '';
+        return `<section class="t-prod ${allReq ? 'req' : ''} ${doneN === g.tasks.length ? 'done' : ''}">
+          <div class="t-prod-hd"><span class="nm">${esc(g.dbName)}</span>${tag}${g.tasks.length > 1 ? `<span class="cnt">${doneN}/${g.tasks.length} 完成</span>` : ''}</div>
+          ${g.intro ? `<p class="t-prod-in">${esc(g.intro)}</p>` : ''}
+          <div class="t-cards">${g.tasks.map((t) => taskCard(t, !allReq && !allOpt, optTag, done)).join('')}</div>
+        </section>`;
       }).join('') || '<div class="muted">沒有任務</div>'}</div>
       <div id="tErr"></div>
-      ${dbs.some((d) => !d.required) ? '<button class="t-link" id="tChange">修改想體驗的資料庫</button>' : ''}
     </div>`;
     stage.querySelector('#tGo')?.addEventListener('click', () => { sfx.click(); o.onReady(state.ticket); });
-    stage.querySelector('#tChange')?.addEventListener('click', choose);
     stage.querySelectorAll('.t-card').forEach((card) => {
       const task = tasks.find((t) => t.eventTaskId === card.dataset.id);
-      card.querySelector('[data-pin]')?.addEventListener('click', () => pinPad(task));
+      card.querySelectorAll('.t-open, .t-quest').forEach((a) => a.addEventListener('click', () => markOpen(task)));
+      card.querySelector('[data-pin]')?.addEventListener('click', () => { markOpen(task); pinPad(task); });
       card.querySelector('[data-self]')?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;
+        markOpen(task);
         btn.classList.add('busy');
         try { apply(await api('public.completeTask', { eventCode: o.code, pt: o.pt, eventTaskId: task.eventTaskId })); sfx.win(); }
         catch (err) { handleErr(err, stage.querySelector('#tErr')); btn.classList.remove('busy'); }
       });
     });
+    window.scrollTo({ top: 0 });
   };
 
   /* ---------- 工作人員輸入 PIN ---------- */
@@ -191,7 +199,5 @@ export function renderTasks(stage, o) {
     if (box) box.innerHTML = `<div class="p-err">${esc(err.message)}</div>`;
   };
 
-  // 第一次進來（還沒選過資料庫）先選資料庫；只有必做任務時直接看任務
-  if (!state.selectedDbs && dbs.some((d) => !d.required)) choose();
-  else apply(state);
+  apply(state);
 }
