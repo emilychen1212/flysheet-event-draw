@@ -1,17 +1,17 @@
 {
   "questId": "bates-cgust-2026",
   "title": "長庚科大限定｜Bates 三模組配對碰",
-  "subtitle": "2 分鐘認識 Bates 三大影片模組，闖完 4 關就能抽獎！",
+  "subtitle": "2 分鐘認識 Bates 三大影片模組，闖完 2 關就能抽獎！",
   "resource": "Bates' Visual Guide to Physical Examination",
   "resourceUrl": "https://gssapps.ebsco-gss.net/customerspecific/s1239454/db/",
   "dbName": "Bate's 貝氏身體評估影音資料庫",
   "engine": "bates-match",
-  "staffCheck": "請確認參與者已完成 4 關（可看完成時間）",
+  "staffCheck": "請確認參與者已完成 2 關（可看完成時間）",
   "createdAt": "2026-12-09",
-  "_note": "engine＝bates-match：由 quest/games/bates.js 執行（第 1 關卡片收納櫃＋第 2～4 關影片尋寶）。answer 都是 base64(編號:答案)。questions 給報表顯示題目用；CARDS＝第 1 關整關。挑戰達人＝timeLimitSec 內完成且 3 關影片尋寶都第一次答對。",
+  "_note": "engine＝bates-match：由 quest/games/bates.js 執行（第 1 關卡片收納櫃＋第 2 關影片尋寶）。answer 都是 base64(編號:答案)。questions 給報表顯示題目用；CARDS＝第 1 關整關。挑戰達人＝timeLimitSec 內完成且 影片尋寶第一次答對。",
   "masterRule": {
     "timeLimitSec": 120,
-    "text": "2 分鐘內完成，而且 3 關影片尋寶都第一次就答對（第 1 關卡片答錯不影響），只是徽章，不影響抽獎。"
+    "text": "2 分鐘內完成，而且影片尋寶關第一次就答對（第 1 關卡片答錯不影響），只是徽章，不影響抽獎。"
   },
   "game": {
     "limitSec": 120,
@@ -139,82 +139,6 @@
       ],
       "answer": "UTE6YQ==",
       "explain": "Teach-back 就是請病人把重要資訊 teach back 給醫護人員，這樣才知道他是不是真的理解、記住了。"
-    },
-    {
-      "id": "Q2",
-      "text": "這位病人有什麼症狀？持續多久了？",
-      "scene": "急診來了一位主訴「胸痛」的病人，你想照 OSCE 考題的流程完整練一次。",
-      "mod": "UTI6b3NjZQ==",
-      "video": {
-        "zh": "OSCE 1．胸痛",
-        "en": "Chest Pain",
-        "len": "14:32",
-        "url": "https://clinicalcontext-lww-com.cgustproxy.flysheet.com.tw:8443/en/batesvisualguide/osce-clinical-skills/rid/Bates-OSCE-01_en"
-      },
-      "task": "打開影片，從 **0:53 看到 1:01**，**注意聽病人說自己哪裡不舒服、持續多久**（影片下方的案例描述也找得到答案）",
-      "type": "single",
-      "options": [
-        {
-          "id": "a",
-          "text": "胸部刺痛，持續 2 週"
-        },
-        {
-          "id": "b",
-          "text": "胸悶、喘不過氣，持續 2 天"
-        },
-        {
-          "id": "c",
-          "text": "胸口有灼熱感，持續 2 個月"
-        }
-      ],
-      "answer": "UTI6YQ==",
-      "explain": "案例是一位 50 歲的學校輔導老師，胸部刺痛（sharp chest pains）已經 2 週。接下來影片會停格出題，讓你先寫答案、再繼續看解析，跟考 OSCE 一樣。"
-    },
-    {
-      "id": "Q3",
-      "text": "影片裡做了哪些檢查動作？點選所有正確的泡泡",
-      "scene": "明天實習要做成人腹部評估，想用 1 分鐘快速複習一下。",
-      "mod": "UTM6cGU=",
-      "video": {
-        "zh": "1.13 腹部（成人）",
-        "en": "Abdomen (Adult)",
-        "len": "00:53",
-        "url": "https://clinicalcontext-lww-com.cgustproxy.flysheet.com.tw:8443/en/batesvisualguide/physical-examination/1-head-to-toe-assessment-adult/rid/Bates-PEX-01-13_en"
-      },
-      "task": "**播放影片**（只有 53 秒），注意檢查者做了哪些動作",
-      "type": "multi",
-      "options": [
-        {
-          "id": "a",
-          "text": "聽診腸音"
-        },
-        {
-          "id": "b",
-          "text": "先淺觸診、再深觸診"
-        },
-        {
-          "id": "c",
-          "text": "叩診、觸診肝臟與脾臟"
-        },
-        {
-          "id": "d",
-          "text": "觸摸主動脈搏動"
-        },
-        {
-          "id": "e",
-          "text": "測量腹圍"
-        },
-        {
-          "id": "f",
-          "text": "請病人坐起來咳嗽"
-        },
-        {
-          "id": "g",
-          "text": "叩診前胸"
-        }
-      ],
-      "answer": "UTM6YSxiLGMsZA==",
-      "explain": "腹部檢查要先聽診，再叩診和觸診，以免觸診改變腸音。影片也示範了觸摸腎臟；懷疑腎臟感染時，要從背後叩診肋脊角。"
     }
   ]
 }

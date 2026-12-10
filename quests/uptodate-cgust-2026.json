@@ -1,17 +1,17 @@
 {
   "questId": "uptodate-cgust-2026",
   "title": "長庚科大限定｜UpToDate 臨床尋寶王",
-  "subtitle": "2 分鐘學會用 UpToDate 找答案，闖完 4 關就能抽獎！",
+  "subtitle": "2 分鐘學會用 UpToDate 找答案，闖完 2 關就能抽獎！",
   "resource": "UpToDate",
   "resourceUrl": "https://gssapps.ebsco-gss.net/customerspecific/s1239454/db/",
   "dbName": "UpToDate",
   "engine": "uptodate-hunt",
-  "staffCheck": "請確認參與者已完成 4 關（可看完成時間）",
+  "staffCheck": "請確認參與者已完成 2 關（可看完成時間）",
   "createdAt": "2026-12-10",
-  "_note": "engine＝uptodate-hunt：一樣由 quest/games/bates.js 執行（第 1 關分類歸位＋第 2～4 關尋寶，每關小題 1 找 Outline 段落、小題 2 內容題）。answer 都是 base64(編號:答案)。挑戰達人＝timeLimitSec 內完成且 3 關尋寶的小題都第一次答對。",
+  "_note": "engine＝uptodate-hunt：一樣由 quest/games/bates.js 執行（第 1 關分類歸位＋第 2 關尋寶，每關小題 1 找 Outline 段落、小題 2 內容題）。answer 都是 base64(編號:答案)。挑戰達人＝timeLimitSec 內完成且 尋寶關的小題都第一次答對。",
   "masterRule": {
     "timeLimitSec": 120,
-    "text": "2 分鐘內完成，而且 3 關尋寶的小題都第一次就答對（第 1 關分類答錯不影響），只是徽章，不影響抽獎。"
+    "text": "2 分鐘內完成，而且尋寶關的小題都第一次就答對（第 1 關分類答錯不影響），只是徽章，不影響抽獎。"
   },
   "game": {
     "limitSec": 120,
@@ -211,132 +211,6 @@
         }
       ],
       "explain": "「病患」分類的文章寫給病人和家屬看，用字淺白，很適合拿來做衛教。"
-    },
-    {
-      "id": "Q2",
-      "text": "第 3 關｜兒童：熱性痙攣通常發生在什麼年齡？",
-      "tag": "兒童｜幼保／醫學",
-      "scene": "托嬰中心的老師問：「熱性痙攣通常發生在幾歲的孩子身上？」",
-      "keyword": "febrile seizure",
-      "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=febrile%20seizure",
-      "steps": [
-        {
-          "id": "1",
-          "text": "尋找「熱性痙攣通常發生在幾歲的孩子身上？」，要點選這篇文章 Outline 的哪一部分？",
-          "hint": "搜尋結果上方點「**兒童**」標籤 → 點文章〈**Febrile seizures: Clinical features and evaluation**〉→ 看左側或上方的 Outline 目錄",
-          "options": [
-            {
-              "id": "a",
-              "text": "INTRODUCTION AND DESCRIPTION",
-              "zh": "簡介與描述"
-            },
-            {
-              "id": "b",
-              "text": "EPIDEMIOLOGY",
-              "zh": "流行病學"
-            },
-            {
-              "id": "c",
-              "text": "RISK FACTORS AND TRIGGERS",
-              "zh": "危險因子與誘發因素"
-            },
-            {
-              "id": "d",
-              "text": "CLINICAL FEATURES",
-              "zh": "臨床表現"
-            }
-          ],
-          "answer": "UTItMTph"
-        },
-        {
-          "id": "2",
-          "text": "熱性痙攣通常發生在什麼年齡？",
-          "hint": "Outline 點「**INTRODUCTION AND DESCRIPTION**」，從「**A febrile seizure refers to an event in infancy or childhood, usually occurring between…**」開始看",
-          "options": [
-            {
-              "id": "a",
-              "text": "出生～6 個月"
-            },
-            {
-              "id": "b",
-              "text": "6 個月～5 歲"
-            },
-            {
-              "id": "c",
-              "text": "1～3 歲"
-            },
-            {
-              "id": "d",
-              "text": "5～12 歲"
-            }
-          ],
-          "answer": "UTItMjpi"
-        }
-      ],
-      "explain": "熱性痙攣通常發生在 6 個月到 5 歲的孩子身上。"
-    },
-    {
-      "id": "Q3",
-      "text": "第 4 關｜成人：預防壓力性損傷最重要的因素是？",
-      "tag": "成人｜護理",
-      "scene": "你在病房照顧長期臥床的病人，學姊問你：「預防壓力性損傷，最重要的是什麼？」",
-      "keyword": "pressure injury",
-      "url": "https://www-uptodate-com.cgustproxy.flysheet.com.tw:8443/contents/search?search=pressure%20injury",
-      "steps": [
-        {
-          "id": "1",
-          "text": "尋找「預防壓力性損傷，最重要的是什麼？」，要點選這篇文章 Outline 的哪一部分？",
-          "hint": "搜尋結果上方點「**成人**」標籤 → 點文章〈**Prevention of pressure injury**〉→ 看左側或上方的 Outline 目錄",
-          "options": [
-            {
-              "id": "a",
-              "text": "INTRODUCTION",
-              "zh": "簡介"
-            },
-            {
-              "id": "b",
-              "text": "CLASSIFICATION AND TERMINOLOGY",
-              "zh": "分類與名詞定義"
-            },
-            {
-              "id": "c",
-              "text": "RISK ASSESSMENT",
-              "zh": "風險評估"
-            },
-            {
-              "id": "d",
-              "text": "PRESSURE REDISTRIBUTION",
-              "zh": "減壓／壓力重新分布"
-            }
-          ],
-          "answer": "UTMtMTpk"
-        },
-        {
-          "id": "2",
-          "text": "預防壓力性損傷「最重要」的因素是？",
-          "hint": "Outline 點「**PRESSURE REDISTRIBUTION**」，從「**Pressure redistribution is the most important factor…**」開始看",
-          "options": [
-            {
-              "id": "a",
-              "text": "補充營養"
-            },
-            {
-              "id": "b",
-              "text": "保持皮膚乾燥"
-            },
-            {
-              "id": "c",
-              "text": "壓力重新分布（減壓）"
-            },
-            {
-              "id": "d",
-              "text": "定時量血壓"
-            }
-          ],
-          "answer": "UTMtMjpj"
-        }
-      ],
-      "explain": "減壓的方式有兩種，一是使用減壓器材與床墊，二是幫病人正確擺位。"
     }
   ]
 }

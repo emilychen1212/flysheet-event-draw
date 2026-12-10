@@ -2,7 +2,7 @@
  * 答題挑戰的遊戲型題庫：Bates 三模組配對碰（engine: "bates-match"）
  *   第 0 步：先進入資料庫（不計時）
  *   第 1 關：翻卡片，把影片卡片拖進正確的模組櫃子（拖不動也可以直接點櫃子）
- *   第 2～4 關：看臨床情境 → 選模組 → 打開影片 → 單選或泡泡複選
+ *   第 2 關起（題庫有幾題就幾關）：看臨床情境 → 選模組 → 打開影片 → 單選或泡泡複選
  * 題目、連結、答案都在 quests/{questId}.json（game.cards、questions）；答案是 base64(編號:答案)。
  * 進度存在 quest.js 的 S.p.g（localStorage），切去看影片再回來不會消失。
  * 完成後交回 quest.js：送出作答紀錄 → 工作人員 PIN → 回活動頁抽獎。
@@ -163,7 +163,7 @@ const UI_DEFAULT = {
   openDb: '📚 打開圖書館資料庫',
   ready: '我已經進到 Bates 資料庫了',
   howto: '第 1 關：翻卡片，把影片拖進正確的模組櫃子<br>第 2～{last} 關：看情境、打開影片找答案',
-  masterTip: '**{min} 分鐘內完成、影片尋寶都一次答對**，還能拿到 🏆 挑戰達人！',
+  masterTip: '**{min} 分鐘內完成、影片尋寶一次答對**，還能拿到 🏆 挑戰達人！',
   cardBack: 'BATES', cardBackSub: 'Visual Guide',
   cardsTag: '第 1 關・影片收納櫃', cardsTitle: '把影片卡片拖進正確的櫃子', cardsIntro: '',
   cardsIdle: '拖曳時，櫃子上方會跳出提示，告訴你這個櫃子收什麼影片。',
@@ -214,7 +214,7 @@ export function runBates(o) {
   const S = p.g;
   S.sub = S.sub || QUESTS.map(() => 0);
   const UI = Object.assign({}, UI_DEFAULT, G.ui || {});
-  const fill = (t) => String(t || '').replace('{last}', QUESTS.length + 1).replace('{min}', Math.round(LIMIT / 60));
+  const fill = (t) => String(t || '').replace('{last}', QUESTS.length + 1).replace('{min}', Math.round(LIMIT / 60)).replace(/第 (\d+)～\1 關/g, '第 $1 關');
   Object.keys(MODS).forEach((k) => { S.placed[k] = S.placed[k] || 0; });
   const $ = (s) => stage.querySelector(s);
   const elapsed = () => (p.startedAt ? (Date.now() - p.startedAt) / 1000 : 0);
@@ -258,7 +258,7 @@ export function runBates(o) {
         <button class="bt-btn orange" id="btGo" ${S.loggedIn ? '' : 'disabled'}>開始挑戰 ▶（計時 ${Math.round(LIMIT / 60)} 分鐘）</button>
       </div>
       <div class="bt-card"><b>遊戲怎麼玩</b>
-        <p class="muted" style="margin-top:6px">${md(fill(UI.howto))}<br>${md(quest.masterRule && quest.masterRule.timeLimitSec ? fill(UI.masterTip) : '')}</p></div>
+        <p class="muted" style="margin-top:6px">${fill(UI.howto).split('<br>').map((x) => md(x)).join('<br>')}<br>${md(quest.masterRule && quest.masterRule.timeLimitSec ? fill(UI.masterTip) : '')}</p></div>
     </div>`;
     $('#btReady').onchange = (e) => { S.loggedIn = e.target.checked; save(); $('#btGo').disabled = !S.loggedIn; };
     $('#btGo').onclick = () => { sfx.click(); S.phase = 'cards'; p.startedAt = Date.now(); save(); render(); window.scrollTo({ top: 0 }); };
@@ -355,7 +355,7 @@ export function runBates(o) {
     }
   }
 
-  /* ---------- 第 2～4 關：影片尋寶 ---------- */
+  /* ---------- 第 2 關起：影片尋寶 ---------- */
   function renderQuest() {
     const Q = QUESTS[S.q];
     const mod = b64(Q.mod);
