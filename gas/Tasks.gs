@@ -341,16 +341,24 @@ function taskStateOut_(ev, person) {
     progress: prog,
     reg: { name: person.name, email: person.email, phone: person.phone, organization: person.organization, identity: person.identity }
   };
+  // 獎品抽完：任務照做，輪到可以抽獎時改成「請找工作人員」，並給回饋入口
+  out.soldOut = eventState_(ev, prizesOf_(ev.eventId)) === 'soldOut';
   if (prog.eligible) {
     var q = taskDrawQuota_(ev, person.participantId, prog);
     out.drawsUsed = q.usedAll;
     out.maxDraws = Math.min(ev.dailyLimit, prog.drawsMax);
-    if (q.canDraw) out.ticket = issueTicket_(ev.eventId, person.participantId);
+    if (q.canDraw && out.soldOut) {
+      out.prizesGone = true;
+      out.message = SOLDOUT_TASKS_MESSAGE;
+      if (feedbackOn_(ev)) out.feedbackToken = issueFeedbackToken_(ev, person.participantId, '');
+    } else if (q.canDraw) out.ticket = issueTicket_(ev.eventId, person.participantId);
     else if (q.moreNeed) out.moreNeed = q.moreNeed;   // 再完成幾個選做就能再抽一次
     else { out.limitReached = true; out.message = q.message; }
   }
   return out;
 }
+
+var SOLDOUT_TASKS_MESSAGE = '抽獎獎品已全數送出，請出示這個畫面，向工作人員領取小禮物';
 
 var TASKS_ALL_DONE_MESSAGE = '抽獎機會都用完囉，謝謝您的參與！';
 
@@ -369,14 +377,14 @@ function taskDrawQuota_(ev, participantId, prog) {
 }
 
 function apiPublicTaskState_(p) {
-  var o = loadOpenEvent_(p.eventCode);
+  var o = loadOpenEvent_(p.eventCode, true);
   if (!hasTasks_(o.ev)) throw appError_('這個活動沒有體驗任務');
   var person = participantFromToken_(o.ev, p.pt);
   return taskStateOut_(o.ev, person);
 }
 
 function apiPublicSelectDbs_(p) {
-  var o = loadOpenEvent_(p.eventCode);
+  var o = loadOpenEvent_(p.eventCode, true);
   if (!hasTasks_(o.ev)) throw appError_('這個活動沒有體驗任務');
   var person = participantFromToken_(o.ev, p.pt);
   var valid = {};
@@ -398,7 +406,7 @@ function apiPublicSelectDbs_(p) {
  * 只做追加、不影響抽獎資格；舊版「先選資料庫」頁面的 public.selectDbs 保留相容。
  */
 function apiPublicOpenTask_(p) {
-  var o = loadOpenEvent_(p.eventCode);
+  var o = loadOpenEvent_(p.eventCode, true);
   if (!hasTasks_(o.ev)) throw appError_('這個活動沒有體驗任務');
   var person = participantFromToken_(o.ev, p.pt);
   var task = eventTasksOf_(o.ev.eventId).filter(function (t) { return t.eventTaskId === p.eventTaskId; })[0];
@@ -411,7 +419,7 @@ function apiPublicOpenTask_(p) {
 
 /** 完成任務：self_check 直接記錄；staff_pin 比對 PIN（後端雜湊比對，有輸錯鎖定） */
 function apiPublicCompleteTask_(p) {
-  var o = loadOpenEvent_(p.eventCode);
+  var o = loadOpenEvent_(p.eventCode, true);
   var ev = o.ev;
   if (!hasTasks_(ev)) throw appError_('這個活動沒有體驗任務');
   var person = participantFromToken_(ev, p.pt);

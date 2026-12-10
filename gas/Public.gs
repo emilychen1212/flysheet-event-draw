@@ -10,11 +10,15 @@ function publicPrize_(p) {
   return pick_(p, ['prizeId', 'name', 'label', 'isLose', 'isSpecial', 'color', 'sortOrder', 'quantity', 'remaining']);
 }
 
-function loadOpenEvent_(code) {
+/**
+ * tasksAfterSoldOut：有體驗任務的活動，獎品抽完後仍可登記、做任務、作答與填回饋（只是不能抽獎）
+ */
+function loadOpenEvent_(code, tasksAfterSoldOut) {
   var ev = findEventByCode_(code);
   if (!ev) throw appError_('找不到這個活動，請確認網址是否正確', 'NOT_FOUND');
   var prizes = prizesOf_(ev.eventId);
   var state = eventState_(ev, prizes);
+  if (state === 'soldOut' && tasksAfterSoldOut && hasTasks_(ev)) return { ev: ev, prizes: prizes, soldOut: true };
   if (state !== 'open') throw appError_(STATE_MESSAGES[state], 'STATE_' + state.toUpperCase());
   return { ev: ev, prizes: prizes };
 }
@@ -197,7 +201,7 @@ function loadOpenEventForRegister_(p) {
   var ev = findEventByCode_(p.eventCode);
   if (!ev) throw appError_('找不到這個活動，請確認網址是否正確', 'NOT_FOUND');
   if (ev.regMode === 'after' && p.claimToken) return { ev: ev };
-  return loadOpenEvent_(p.eventCode);
+  return loadOpenEvent_(p.eventCode, true);
 }
 
 /**

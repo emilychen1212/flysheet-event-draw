@@ -40,7 +40,7 @@ function questSubmissionOut_(s) {
 }
 
 function questContext_(p) {
-  var o = loadOpenEvent_(p.eventCode);
+  var o = loadOpenEvent_(p.eventCode, true);
   var ev = o.ev;
   if (!hasTasks_(ev)) throw appError_('這個活動沒有體驗任務');
   var person = participantFromToken_(ev, p.pt);

@@ -90,6 +90,12 @@ if (process.env.SEED !== '0') {
       drawMode: 'self', regMode: 'before', dailyLimit: 2, taskMode: 'cards', taskMinOptional: 1, promoEnabled: true },
       prizes: [{ name: '帆布袋', quantity: 30 }, { name: '再接再厲', quantity: 20, isLose: true }],
       tasks: [tk('JoVE', { verifyMethod: 'self_check', pin: '' }), tk('Acland', { verifyMethod: 'self_check', pin: '' }), tk('HST', { verifyMethod: 'self_check', pin: '' })] }, sales);
+    // 獎品已抽完示範：一般獎數量 0，仍可登記、做任務，完成後請找工作人員
+    call('events.save', { event: { eventCode: 'GONE', clientId: nthu.clientId, title: '獎品抽完示範', subtitle: '獎品抽完仍可做任務',
+      clientDisplayName: '清華大學圖書館 × 飛資得', startAt: '2026-11-01T09:00', endAt: '2026-12-31T17:00', status: 'active', gameType: 'wheel',
+      drawMode: 'self', regMode: 'before', dailyLimit: 1, taskMode: 'cards', taskMinOptional: 1, promoEnabled: true },
+      prizes: [{ name: '帆布袋', quantity: 0 }, { name: '再接再厲', quantity: 5, isLose: true }],
+      tasks: [tk('JoVE', { verifyMethod: 'self_check', pin: '' }), tk('Acland', { verifyMethod: 'self_check', pin: '' })] }, sales);
   }
   // 答題挑戰示範：北醫雙和醫院 Sanford，工作人員 PIN 2468
   {

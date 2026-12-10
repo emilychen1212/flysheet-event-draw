@@ -373,6 +373,9 @@ button, a, label, .p-btn, .t-keys, .t-pin, .chip, .p-opt, .t-db, .g-cc .dial, .g
 .t-db .nm .cnt { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--text-muted); }
 
 /* 任務頁：一頁列出全部產品與任務 */
+.t-gone { border-radius: 14px; padding: 12px 14px; background: #fff4e5; border: 1.5px solid var(--orange-300); color: #8a4b00; font-weight: 700; font-size: 15px; line-height: 1.5; }
+.p-gone .lead { margin: 10px auto 0; max-width: 360px; }
+.p-gone .fb-entry { margin-top: 18px; }
 .t-rules { border-radius: 16px; padding: 16px; background: #fffaf6; border: 1.5px solid var(--orange-300); display: grid; gap: 8px; }
 .t-rules-hd { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--orange-600); }
 .t-rules-main { font-size: 18px; font-weight: 700; color: var(--navy-800); line-height: 1.5; }

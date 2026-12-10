@@ -518,6 +518,27 @@ console.log('\n[同一人盡量不抽到一樣的獎品]');
   check('獎品種類不夠時，第 3 次照樣抽得到（才會重複）', a2.prize.name !== b2.prize.name && c2.ok && !!c2.data.prize, c2);
 }
 
+console.log('\n[獎品抽完：有任務仍可作答，只是不能抽]');
+{
+  const ev = ok('events.save', { event: baseEvent('GONE1', c1.clientId, { regMode: 'before', dailyLimit: 1, taskMode: 'cards', taskMinOptional: 1, promoEnabled: true }),
+    prizes: [{ name: '筆', quantity: 1 }, { name: '銘謝惠顧', quantity: 0, isLose: true }],
+    tasks: [{ dbName: 'UpToDate', title: '查一題', verifyMethod: 'self_check' }] }, amy.token);
+  const t = ok('events.get', { eventId: ev.event.eventId }, amy.token).event.tasks;
+  const a = ok('public.register', { eventCode: 'GONE1', name: '先到', email: 'gone-a@example.com', organization: '清大', identity: '學生', privacyConsent: true });
+  ok('public.completeTask', { eventCode: 'GONE1', pt: a.pt, eventTaskId: t[0].eventTaskId });
+  ok('public.draw', { eventCode: 'GONE1', ticket: ok('public.taskState', { eventCode: 'GONE1', pt: a.pt }).ticket });
+  check('最後一個獎品抽走後，活動顯示獎品已抽完', ok('public.getEvent', { eventCode: 'GONE1' }).state === 'soldOut');
+  const b = call('public.register', { eventCode: 'GONE1', name: '後到', email: 'gone-b@example.com', organization: '清大', identity: '學生', privacyConsent: true });
+  check('抽完後還能登記，任務頁會提示獎品已抽完', b.ok && b.data.tasksMode && b.data.soldOut && !b.data.ticket, b);
+  const done = call('public.completeTask', { eventCode: 'GONE1', pt: b.data.pt, eventTaskId: t[0].eventTaskId });
+  check('抽完後還能完成任務：沒有抽獎券，改成請找工作人員', done.ok && done.data.prizesGone && !done.data.ticket && /工作人員/.test(done.data.message), done);
+  check('抽完後完成任務也能填活動回饋', !!done.data.feedbackToken && ok('public.feedbackState', { eventCode: 'GONE1', token: done.data.feedbackToken }).submitted === false);
+  check('抽獎本身還是會被擋', call('public.draw', { eventCode: 'GONE1', ticket: 'x' }).code === 'STATE_SOLDOUT');
+  ok('events.save', { event: baseEvent('GONE2', c1.clientId, { regMode: 'before', dailyLimit: 1 }), prizes: [{ name: '筆', quantity: 1 }] }, amy.token);
+  ok('public.draw', { eventCode: 'GONE2', ticket: ok('public.register', { eventCode: 'GONE2', name: '甲', email: 'gone-c@example.com', organization: '清大', identity: '學生', privacyConsent: true }).ticket });
+  check('沒有任務的活動：抽完就不能再登記', call('public.register', { eventCode: 'GONE2', name: '乙', email: 'gone-d@example.com', organization: '清大', identity: '學生', privacyConsent: true }).code === 'STATE_SOLDOUT');
+}
+
 console.log('\n[活動回饋]');
 {
   const cf = ok('clients.save', { name: '回饋醫院', type: '醫院' }, amy.token);

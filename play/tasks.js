@@ -63,6 +63,7 @@ export function renderTasks(stage, o) {
   const apply = (st) => {
     state = st;
     if (st.progress.eligible && st.limitReached) return o.onLimit(st.message);
+    if (st.progress.eligible && st.prizesGone && o.onSoldOut) return o.onSoldOut(st);
     list();
   };
 
@@ -99,6 +100,7 @@ export function renderTasks(stage, o) {
       maxDraws > 1 ? `<span class="t-chip">每人最多抽 ${maxDraws} 次</span>` : ''
     ].join('');
     stage.innerHTML = `<div class="panel t-panel">
+      ${state.soldOut ? '<div class="t-gone">🎁 抽獎獎品已全數送出！一樣可以完成任務，完成後請向工作人員領取小禮物。</div>' : ''}
       <div class="t-rules">
         <div class="t-rules-hd">🎯 抽獎條件</div>
         <div class="t-rules-main">${esc(rulesText(p))}</div>
@@ -107,7 +109,7 @@ export function renderTasks(stage, o) {
           : p.optionalNeed && p.optionalTotal > p.optionalNeed ? `<div class="t-rules-note">選做不用全部完成，挑有興趣的 ${p.optionalNeed} 個就好！</div>` : ''}
       </div>
       <div class="t-progress ${p.eligible && !again ? 'ok' : ''}">
-        <div class="t-ptext">${progressText(p, state)}</div>
+        <div class="t-ptext">${state.soldOut ? progressText(p, state).replace('就能抽獎', '就完成了') : progressText(p, state)}</div>
         <div class="t-bar"><i style="width:${pct}%"></i></div>
       </div>
       ${p.eligible && state.ticket ? '<button class="p-btn t-go" id="tGo">開始抽獎！</button>' : ''}

@@ -101,6 +101,17 @@ function showLimit(message) {
   $('#next')?.addEventListener('click', nextPerson);
 }
 
+/** 有任務的活動獎品抽完：完成任務後改成請工作人員處理（現場另外送小禮物），一樣可以填回饋 */
+function showPrizesGone(st) {
+  S.ticket = '';
+  stage().innerHTML = `<div class="panel p-msg p-gone"><div class="big">🎁</div><h2>任務完成，謝謝您！</h2>
+    <p class="lead">${esc(st.message || '抽獎獎品已全數送出，請出示這個畫面，向工作人員領取小禮物')}</p>
+    ${S.ev.drawMode === 'booth' ? '<div style="margin-top:18px"><button class="p-btn navy" id="next">下一位</button></div>' : ''}</div>`;
+  $('#next')?.addEventListener('click', nextPerson);
+  if (S.ev.drawMode === 'self' && st.feedbackToken) feedbackButton($('.p-gone'), { eventCode: CODE, token: st.feedbackToken });
+  window.scrollTo({ top: 0 });
+}
+
 /* ---------- 登記表 ---------- */
 const FIELD_DEF = {
   name: { label: '姓名', type: 'text', auto: 'name', max: 50 },
@@ -276,6 +287,7 @@ async function doDraw() {
     if (S.game.cancel) S.game.cancel();
     if (err.code === 'NEED_TASKS' && hasTasks()) return resumeTasks();
     if (err.code === 'NEED_REGISTER') return hasTasks() ? resumeTasks() : showRegister();
+    if (err.code === 'STATE_SOLDOUT' && hasTasks()) { S.data.state = 'soldOut'; return resumeTasks(); }
     if (/^STATE_/.test(err.code)) return showState(stateFromCode(err.code), err.message);
     return showStartButton('抽獎失敗：' + err.message);
   }
@@ -361,6 +373,7 @@ function showFeedback(box, res) {
 
 /* ---------- 體驗任務 ---------- */
 const hasTasks = () => S.ev.regMode === 'before' && (S.data.tasks || []).length > 0 && S.ev.taskMode && S.ev.taskMode !== 'none';
+const tasksAfterSoldOut = () => S.data.state === 'soldOut' && hasTasks();
 
 function showTasks(state, pt) {
   if (state.reg) S.lastReg = Object.assign({}, S.lastReg || {}, state.reg);
@@ -369,6 +382,7 @@ function showTasks(state, pt) {
     code: CODE, data: S.data, state, pt,
     onReady: (ticket) => { S.ticket = ticket; showGame(); },
     onLimit: (message) => showLimit(message),
+    onSoldOut: (st) => showPrizesGone(st),
     onRestart: () => { savePt(CODE, ''); nextPerson(); }
   });
 }
@@ -401,7 +415,7 @@ function nextPerson() {
 
 // 從任務挑戰頁按「上一頁」回來時，瀏覽器可能直接顯示舊畫面：重新向後端讀進度（任務會自動顯示已完成）
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted && S.ev && !PREVIEW && VIEW !== 'screen' && hasTasks() && !S.playing && S.data.state === 'open') resumeTasks();
+  if (e.persisted && S.ev && !PREVIEW && VIEW !== 'screen' && hasTasks() && !S.playing && (S.data.state === 'open' || tasksAfterSoldOut())) resumeTasks();
 });
 
 /* ---------- 啟動 ---------- */
@@ -427,7 +441,8 @@ window.addEventListener('pageshow', (e) => {
     return renderScreen(root, S.data, CODE);
   }
   renderShell();
-  if (S.data.state !== 'open') return showState(S.data.state, S.data.stateMessage);
+  // 有體驗任務：獎品抽完仍可登記、做任務，只是最後改成找工作人員
+  if (S.data.state !== 'open' && !tasksAfterSoldOut()) return showState(S.data.state, S.data.stateMessage);
   if (hasTasks()) resumeTasks();
   else if (S.ev.regMode === 'before') showRegister();
   else showGame();
