@@ -496,6 +496,28 @@ console.log('\n[多次抽獎＝多做任務]');
   check('只有必做：抽 1 次就結束', !y1.nextTicket && !y1.moreNeed && sy.limitReached && sy.maxDraws === 1, sy);
 }
 
+console.log('\n[同一人盡量不抽到一樣的獎品]');
+{
+  ok('events.save', { event: baseEvent('NODUP', c1.clientId, { regMode: 'before', dailyLimit: 3 }),
+    prizes: [{ name: '筆', quantity: 50 }, { name: '杯', quantity: 50 }, { name: '袋', quantity: 50 }] }, amy.token);
+  let allDiff = true;
+  for (let i = 0; i < 8; i++) {
+    const r = ok('public.register', { eventCode: 'NODUP', name: '不重複' + i, email: 'nodup' + i + '@example.com', organization: '清大', identity: '學生', privacyConsent: true });
+    const a = ok('public.draw', { eventCode: 'NODUP', ticket: r.ticket });
+    const b = ok('public.draw', { eventCode: 'NODUP', ticket: a.nextTicket });
+    const c = ok('public.draw', { eventCode: 'NODUP', ticket: b.nextTicket });
+    if (new Set([a.prize.name, b.prize.name, c.prize.name]).size !== 3) allDiff = false;
+  }
+  check('3 種獎品抽 3 次：每個人都拿到 3 種不同的', allDiff);
+  ok('events.save', { event: baseEvent('NODUP2', c1.clientId, { regMode: 'before', dailyLimit: 3 }),
+    prizes: [{ name: '筆', quantity: 50 }, { name: '杯', quantity: 50 }] }, amy.token);
+  const r2 = ok('public.register', { eventCode: 'NODUP2', name: '只有兩種', email: 'nodup2@example.com', organization: '清大', identity: '學生', privacyConsent: true });
+  const a2 = ok('public.draw', { eventCode: 'NODUP2', ticket: r2.ticket });
+  const b2 = ok('public.draw', { eventCode: 'NODUP2', ticket: a2.nextTicket });
+  const c2 = call('public.draw', { eventCode: 'NODUP2', ticket: b2.nextTicket });
+  check('獎品種類不夠時，第 3 次照樣抽得到（才會重複）', a2.prize.name !== b2.prize.name && c2.ok && !!c2.data.prize, c2);
+}
+
 console.log('\n[活動回饋]');
 {
   const cf = ok('clients.save', { name: '回饋醫院', type: '醫院' }, amy.token);

@@ -200,9 +200,16 @@ function loadOpenEventForRegister_(p) {
   return loadOpenEvent_(p.eventCode);
 }
 
-/** 依剩餘數量加權隨機抽一個獎項 */
-function pickPrize_(prizes) {
+/**
+ * 依剩餘數量加權隨機抽一個獎項。
+ * avoidIds：這個人已經抽中過的獎項，盡量避開；避開後沒有獎項可抽時，才回到全部獎項。
+ */
+function pickPrize_(prizes, avoidIds) {
   var pool = prizes.filter(function (x) { return x.remaining > 0; });
+  if (avoidIds && avoidIds.length) {
+    var fresh = pool.filter(function (x) { return avoidIds.indexOf(x.prizeId) < 0; });
+    if (fresh.length) pool = fresh;
+  }
   var total = pool.reduce(function (s, x) { return s + x.remaining; }, 0);
   if (!total) return null;
   var r = Math.random() * total;
@@ -211,6 +218,14 @@ function pickPrize_(prizes) {
     if (r < 0) return pool[i];
   }
   return pool[pool.length - 1];
+}
+
+/** 同一人在這場活動已抽中的獎項（不含銘謝惠顧），用來避免重複 */
+function wonPrizeIds_(eventId, participantId) {
+  if (!participantId) return [];
+  return where_('Draws', function (d) {
+    return d.eventId === eventId && d.participantId === participantId && !d.isLose;
+  }).map(function (d) { return d.prizeId; });
 }
 
 function apiPublicDraw_(p) {
@@ -238,7 +253,7 @@ function apiPublicDraw_(p) {
       }
     }
 
-    var prize = pickPrize_(o.prizes);
+    var prize = pickPrize_(o.prizes, wonPrizeIds_(ev.eventId, participantId));
     if (!prize) throw appError_(STATE_MESSAGES.soldOut, 'STATE_SOLDOUT');
     update_('Prizes', prize.prizeId, { remaining: prize.remaining - 1 });
     var draw = insert_('Draws', {
