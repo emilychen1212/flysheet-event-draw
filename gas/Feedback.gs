@@ -7,6 +7,8 @@
  *      沒有任務的活動才改用「推廣產品」當清單
  *   C. 其他產品有興趣了解哪些（複選，選填）
  *   D. 想對我們說的話（選填）
+ * 追加填寫：同一人抽第 2 次以後，如果有「新完成任務、還沒評過」的產品，可以再填一次，
+ *   只問那些新產品的 B（整體感受、C、D 只在第一次問）；沒有新產品才算「已經填過」。
  * B 的「想更進一步」與 C 的勾選，會用登記資料自動建立潛在客戶（Leads），不用再填一次聯絡方式。
  */
 var FEEDBACK_SECONDS = 6 * 60 * 60;
@@ -39,10 +41,31 @@ function feedbackSession_(ev, token) {
   return s;
 }
 
-function feedbackDone_(ev, s) {
+/** 這個人（或這次抽獎）之前填過的回饋 */
+function feedbackPrev_(ev, s) {
   return where_('Feedback', function (f) {
     return f.eventId === ev.eventId && (s.participantId ? f.participantId === s.participantId : f.drawId === s.drawId);
-  }).length > 0;
+  });
+}
+
+/** 之前填過、評過分的產品（dbKey → true） */
+function ratedProducts_(prev) {
+  var rated = {};
+  prev.forEach(function (f) { (f.products || []).forEach(function (x) { rated[dbKey_(x.name)] = true; }); });
+  return rated;
+}
+
+/**
+ * 回饋狀態：沒填過 → 第一次；填過但有新完成、還沒評過的產品 → 追加；否則已填過。
+ * experienced＝這次要評的（完成過任務、還沒評過）產品
+ */
+function feedbackStatus_(ev, s) {
+  var prev = feedbackPrev_(ev, s);
+  var experienced = experiencedProducts_(ev, s.participantId);
+  if (!prev.length) return { done: false, followUp: false, experienced: experienced, rated: {} };
+  var rated = ratedProducts_(prev);
+  var fresh = s.participantId && experienced ? experienced.filter(function (n) { return !rated[dbKey_(n)]; }) : [];
+  return { done: !fresh.length, followUp: true, experienced: fresh, rated: rated };
 }
 
 /**
@@ -90,13 +113,16 @@ function apiPublicFeedbackState_(p) {
   if (!feedbackOn_(ev)) throw appError_('這個活動沒有開放回饋', 'FEEDBACK_OFF');
   var s = feedbackSession_(ev, p.token);
   var person = s.participantId ? find_('Participants', s.participantId) : null;
+  var st = feedbackStatus_(ev, s);
   return {
     eventTitle: ev.title,
     name: person ? person.name : '',
     hasContact: !!(person && (person.email || person.phone)),
-    products: feedbackProducts_(ev),
-    experienced: experiencedProducts_(ev, s.participantId),
-    submitted: feedbackDone_(ev, s)
+    // 追加時只列還沒評過的產品
+    products: feedbackProducts_(ev).filter(function (x) { return !st.rated[dbKey_(x.name)]; }),
+    experienced: st.experienced,
+    followUp: st.followUp,
+    submitted: st.done
   };
 }
 
@@ -106,19 +132,20 @@ function apiPublicFeedbackSubmit_(p) {
   if (!feedbackOn_(ev)) throw appError_('這個活動沒有開放回饋', 'FEEDBACK_OFF');
   return withLock_(function () {
     var s = feedbackSession_(ev, p.token);
-    if (feedbackDone_(ev, s)) throw appError_('您已經填過回饋了，謝謝！', 'FEEDBACK_DONE');
-    var overall = Number(p.overall);
-    if (!(overall >= 1 && overall <= 5 && overall % 1 === 0)) throw appError_('請選擇整體感受');
+    var st = feedbackStatus_(ev, s);
+    if (st.done) throw appError_('您已經填過回饋了，謝謝！', 'FEEDBACK_DONE');
+    var overall = st.followUp ? '' : Number(p.overall);
+    if (!st.followUp && !(overall >= 1 && overall <= 5 && overall % 1 === 0)) throw appError_('請選擇整體感受');
 
     var all = feedbackProducts_(ev);
     var byKey = {};
     all.forEach(function (x) { byKey[dbKey_(x.name)] = x; });
-    var experienced = experiencedProducts_(ev, s.participantId);
+    var experienced = st.experienced;
     var seen = {};
     var products = (Array.isArray(p.products) ? p.products : []).slice(0, 30).map(function (x) {
       var g = byKey[dbKey_(x && x.name)];
       if (!g) throw appError_('找不到這個產品：' + str_(x && x.name, 60));
-      if (seen[dbKey_(g.name)]) return null;
+      if (seen[dbKey_(g.name)] || st.rated[dbKey_(g.name)]) return null;
       seen[dbKey_(g.name)] = 1;
       var helpful = Number(x.helpful);
       if (!(helpful >= 1 && helpful <= 5 && helpful % 1 === 0)) throw appError_('請為「' + g.name + '」選擇幫助程度');
@@ -134,8 +161,9 @@ function apiPublicFeedbackSubmit_(p) {
       var missing = experienced.filter(function (n) { return !seen[dbKey_(n)]; });
       if (missing.length) throw appError_('請為「' + missing[0] + '」填寫回饋');
     }
+    if (st.followUp && !products.length) throw appError_('請至少填寫一個產品的回饋');
     var interests = [];
-    (Array.isArray(p.interests) ? p.interests : []).slice(0, 30).forEach(function (n) {
+    (st.followUp ? [] : Array.isArray(p.interests) ? p.interests : []).slice(0, 30).forEach(function (n) {
       var g = byKey[dbKey_(n)];
       if (g && !seen[dbKey_(g.name)] && interests.indexOf(g.name) < 0) interests.push(g.name);
     });
@@ -143,8 +171,8 @@ function apiPublicFeedbackSubmit_(p) {
     var person = s.participantId ? find_('Participants', s.participantId) : null;
     var row = insert_('Feedback', {
       eventId: ev.eventId, participantId: s.participantId || '', drawId: s.drawId || '',
-      overall: overall, products: products, interests: interests, comment: str_(p.comment, 1000),
-      isTest: ev.isTestMode
+      overall: overall, products: products, interests: interests, comment: st.followUp ? '' : str_(p.comment, 1000),
+      isTest: ev.isTestMode   // 追加填寫：overall 留空
     });
 
     // 想更進一步／有興趣了解 → 潛在客戶（用登記資料聯絡）
@@ -179,9 +207,9 @@ function feedbackReport_(ev, base) {
   var prods = {};
   var order = [];
   var interests = {};
+  var firsts = rows.filter(function (f) { return f.overall >= 1; });   // 追加填寫沒有整體感受，不算份數
   rows.forEach(function (f) {
-    dist[f.overall - 1]++;
-    sum += f.overall;
+    if (f.overall >= 1) { dist[f.overall - 1]++; sum += f.overall; }
     (f.products || []).forEach(function (x) {
       var k = dbKey_(x.name);
       if (!prods[k]) {
@@ -198,10 +226,11 @@ function feedbackReport_(ev, base) {
     (f.interests || []).forEach(function (n) { interests[n] = (interests[n] || 0) + 1; });
   });
   return {
-    responses: rows.length,
+    responses: firsts.length,
+    followUps: rows.length - firsts.length,
     base: base,
-    rate: base ? rows.length / base : null,
-    overallAvg: rows.length ? sum / rows.length : null,
+    rate: base ? firsts.length / base : null,
+    overallAvg: firsts.length ? sum / firsts.length : null,
     overall: dist,
     products: order.map(function (k) {
       var o = prods[k];

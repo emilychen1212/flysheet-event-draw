@@ -223,6 +223,7 @@ textarea.p-input { min-height: 80px; resize: vertical; }
 .p-done { text-align: center; padding: 12px; border-radius: 12px; background: var(--green-100); color: var(--green-600); font-weight: 500; font-size: 14.5px; animation: p-rise .35s var(--ease-bounce); }
 
 /* 活動回饋 */
+.p-again { margin-top: 14px; }
 .fb-entry { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--gray-200); }
 .fb-entry p { margin: 8px 0 0; font-size: 13.5px; color: var(--text-muted); }
 body.fb-open { overflow: hidden; }

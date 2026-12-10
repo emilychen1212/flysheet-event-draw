@@ -56,7 +56,7 @@ function feedbackSectionHtml(f) {
   return `<section class="card rtask" style="margin-top:16px">
     <h2 class="card-title"><span>📝 活動回饋</span><span class="muted small">不含測試資料</span></h2>
     <div class="grid rtask-stats">
-      <div class="stat"><span class="v">${f.responses}</span><span class="l">回饋份數</span><span class="hint">填答率 ${pct(f.rate)}</span></div>
+      <div class="stat"><span class="v">${f.responses}</span><span class="l">回饋份數</span><span class="hint">填答率 ${pct(f.rate)}${f.followUps ? `・另有 ${f.followUps} 份追加填寫` : ''}</span></div>
       <div class="stat"><span class="v">${fbAvg(f.overallAvg)}<small> / 5</small></span><span class="l">整體感受平均</span></div>
       <div class="stat"><span class="v">${intents}</span><span class="l">想更進一步＋有興趣</span><span class="hint">已自動轉成潛在客戶</span></div>
     </div>
@@ -294,10 +294,10 @@ export async function render(root, [eventId], app) {
           ...r.feedback.products.map((p) => [p.name, p.owned ? '是' : '', p.n, fbAvg(p.avgHelpful), ...FB_USE.map(([k]) => p.willUse[k] || 0), fbIntentText(p)]), [],
           ['其他產品有興趣了解', '人數'], ...r.feedback.interests.map((x) => [x.name, x.count]), [],
           ['填寫時間', '姓名', '服務單位', 'Email', '整體感受', '體驗產品回饋', '有興趣了解', '想對我們說的話'],
-          ...(d.feedback || []).map((x) => [x.createdAt, x.name, x.organization, x.email, FB_FACE[x.overall - 1],
+          ...(d.feedback || []).map((x) => [x.createdAt, x.name, x.organization, x.email, x.overall >= 1 ? FB_FACE[x.overall - 1] : '（追加填寫）',
             x.products.map((p) => `${p.name}：幫助 ${p.helpful}／${(FB_USE.find(([k]) => k === p.willUse) || [, p.willUse])[1]}${p.intents.length ? '／' + p.intents.map((k) => FB_INTENT[k === 'recommend' && p.owned ? 'recommendOwned' : k] || k).join('、') : ''}`).join('\n'),
             x.interests.join('、'), x.comment]),
-          [], ['說明', '不含測試資料。幫助程度 1～5（5 最有幫助）。「想更進一步」與「有興趣了解」已自動列入潛在客戶名單（備註：活動回饋）。']
+          [], ['說明', '不含測試資料。回饋份數以人計，抽第 2 次以後為新完成的產品追加填寫的不另計份數（只算進各產品回饋）。幫助程度 1～5（5 最有幫助）。「想更進一步」與「有興趣了解」已自動列入潛在客戶名單（備註：活動回饋）。']
         ], widths: [20, 12, 22, 26, 12, 44, 20, 40] }] : [])
       ]);
     } catch (err) { toastErr(err); }

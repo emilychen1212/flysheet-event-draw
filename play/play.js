@@ -294,7 +294,9 @@ async function doDraw() {
     S.ticket = res.nextTicket || '';
     S.remainingToday = res.remainingToday || 0;
   }
-  if (hasTasks()) savePt(CODE, '');
+  // 有任務：還能再抽（或再做任務就能再抽）就保留參加者憑證，結果卡片放「回任務頁」按鈕
+  S.taskAgain = hasTasks() && S.ev.drawMode === 'self' && (res.nextTicket || res.moreNeed) ? res : null;
+  if (hasTasks() && !S.taskAgain) savePt(CODE, '');
   showResult(res);
   if (res.prize.isSpecial) celebrate(res.prize.name);
 }
@@ -327,6 +329,13 @@ function showResult(res) {
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   $('#next')?.addEventListener('click', nextPerson);
   if (!claimForm) showFeedback(box, res);
+  if (!claimForm && S.taskAgain) {
+    const a = document.createElement('div');
+    a.className = 'p-again';
+    a.innerHTML = `<button class="p-btn" type="button">${S.taskAgain.nextTicket ? '還有抽獎機會，回任務頁 →' : `再完成 ${S.taskAgain.moreNeed} 個任務，就能再抽一次 →`}</button>`;
+    box.querySelector('.p-result').appendChild(a);
+    a.querySelector('button').addEventListener('click', () => { sfx.click(); S.ticket = ''; resumeTasks(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
 
   if (claimForm) {
     S.playing = true; // 還沒填完領獎資料，離開前提醒

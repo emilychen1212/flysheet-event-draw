@@ -6,6 +6,7 @@
  *      列出這次活動全部的產品讓參加者勾選；完成過任務的產品預先勾好（鎖定，一定要填）
  *   C. 其他產品有興趣了解哪些（選填）
  *   D. 想對我們說的話（選填）
+ * 追加填寫（st.followUp）：抽第 2 次以後，只問新完成、還沒評過的產品的 B，不問 A、C、D。
  */
 import { api } from '../assets/js/api.js';
 
@@ -87,22 +88,23 @@ async function openSurvey(o, onDone) {
   if (st.submitted) return message('💌', '您已經填過囉', '謝謝您的回饋！', true);
 
   const id = ++seq;
+  const follow = !!st.followUp;
   const products = st.products || [];
   const fixed = new Set(st.experienced || []); // 完成過任務的產品：預先勾好、不能取消
   const byName = Object.fromEntries(products.map((p) => [p.name, p]));
   panel.innerHTML = `${closeBtn}
     <div class="fb-head"><span class="spark">📝</span><h2>活動回饋</h2>
-      <p>${st.name ? esc(st.name) + '，' : ''}謝謝您今天的參與！大約 1 分鐘就能完成</p></div>
+      <p>${follow ? `${st.name ? esc(st.name) + '，' : ''}謝謝您又完成了新的任務！只要再幫這次的產品評分就好` : `${st.name ? esc(st.name) + '，' : ''}謝謝您今天的參與！大約 1 分鐘就能完成`}</p></div>
     <form class="p-form fb-form" novalidate>
-      <section class="fb-sec"><div class="p-field"><span class="lbl">今天的活動，整體感受如何？<span class="req">*</span></span>${scaleHtml('overall' + id, OVERALL, '整體感受')}</div></section>
+      ${follow ? '' : `<section class="fb-sec"><div class="p-field"><span class="lbl">今天的活動，整體感受如何？<span class="req">*</span></span>${scaleHtml('overall' + id, OVERALL, '整體感受')}</div></section>`}
       ${products.length ? `<section class="fb-sec">
-        <div class="p-field"><span class="lbl">今天有體驗到哪些產品？<em>（可複選）</em></span>${chipsHtml('exp', products.map((p) => [p.name, p.name]))}
+        <div class="p-field"><span class="lbl">${follow ? '這次又體驗了哪些產品？' : '今天有體驗到哪些產品？'}<em>（可複選）</em></span>${chipsHtml('exp', products.map((p) => [p.name, p.name]))}
           ${fixed.size ? '<div class="fb-hint">已完成任務的產品幫您勾好了，也可以再勾其他有體驗到的</div>' : ''}</div>
         <div class="fb-prods"></div>
       </section>
-      <section class="fb-sec" data-others hidden><div class="p-field"><span class="lbl">其他產品，有興趣了解哪些？<em>（選填，可複選）</em></span><div data-others-chips></div></div></section>` : ''}
-      <section class="fb-sec"><div class="p-field"><label for="fbc${id}">想對我們說的話<em>（選填）</em></label>
-        <textarea class="p-input" id="fbc${id}" name="comment" maxlength="1000" placeholder="活動建議、想了解的主題、或任何想法都歡迎～"></textarea></div></section>
+      ${follow ? '' : `<section class="fb-sec" data-others hidden><div class="p-field"><span class="lbl">其他產品，有興趣了解哪些？<em>（選填，可複選）</em></span><div data-others-chips></div></div></section>`}` : ''}
+      ${follow ? '' : `<section class="fb-sec"><div class="p-field"><label for="fbc${id}">想對我們說的話<em>（選填）</em></label>
+        <textarea class="p-input" id="fbc${id}" name="comment" maxlength="1000" placeholder="活動建議、想了解的主題、或任何想法都歡迎～"></textarea></div></section>`}
       <p class="fb-note" hidden>${st.hasContact ? '勾選「想更進一步」或「有興趣了解」，業務會用您登記的聯絡方式與您聯繫，不用再填一次。'
         : '沒有您的聯絡方式，業務無法主動聯繫；需要協助請洽現場工作人員。'}</p>
       <div class="err"></div>
@@ -151,8 +153,8 @@ async function openSurvey(o, onDone) {
       err.innerHTML = `<div class="p-err">${esc(msg)}</div>`;
       (el || err).scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
-    const overall = Number(val('overall' + id) || 0);
-    if (!overall) return show('請選擇今天的整體感受', f.querySelector('.fb-scale'));
+    const overall = follow ? 0 : Number(val('overall' + id) || 0);
+    if (!follow && !overall) return show('請選擇今天的整體感受', f.querySelector('.fb-scale'));
     const items = [];
     for (const c of f.querySelectorAll('.fb-prod')) {
       const n = c.dataset.name;
@@ -163,6 +165,7 @@ async function openSurvey(o, onDone) {
       if (!willUse) return show(`請選擇之後會不會使用「${n}」`, c);
       items.push({ name: n, helpful, willUse, intents: [...c.querySelectorAll('.chips input[type=checkbox]:checked')].map((i) => i.value) });
     }
+    if (follow && !items.length) return show('請至少勾選一個產品並填寫回饋');
     const btn = f.querySelector('[type=submit]');
     btn.classList.add('busy');
     err.innerHTML = '';
@@ -170,7 +173,7 @@ async function openSurvey(o, onDone) {
       await api('public.feedbackSubmit', {
         eventCode: o.eventCode, token: o.token, overall, products: items,
         interests: [...f.querySelectorAll('input[name=interest]:checked')].map((i) => i.value),
-        comment: f.elements.comment.value.trim()
+        comment: f.elements.comment ? f.elements.comment.value.trim() : ''
       });
       message('💌', '謝謝您的回饋！', '您的意見會幫助我們把活動辦得更好', true);
       sheet.scrollTop = 0;

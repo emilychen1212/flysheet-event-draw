@@ -84,6 +84,12 @@ if (process.env.SEED !== '0') {
       promoProducts: [{ name: 'ClinicalKey', intro: '醫學電子書、期刊與臨床資訊一站搜尋' }] },
       prizes: [{ label: '頭獎', name: '保溫杯', quantity: 5, isSpecial: true }, { label: '精美好禮', name: '帆布袋', quantity: 30 }, { name: '再接再厲', quantity: 20, isLose: true }],
       tasks: [tk('UpToDate', { required: true }), tk('JoVE'), tk('Acland', { verifyMethod: 'self_check', pin: '' }), tk('HST')] }, sales);
+    // 多次抽獎示範：3 個選做任選 1、每人抽 2 次 → 第 2 次要再完成 1 個；有活動回饋
+    call('events.save', { event: { eventCode: 'MULTI', clientId: nthu.clientId, title: '多做任務多抽一次', subtitle: '每完成 1 個任務就多一次抽獎機會',
+      clientDisplayName: '清華大學圖書館 × 飛資得', startAt: '2026-11-01T09:00', endAt: '2026-12-31T17:00', status: 'active', gameType: 'wheel',
+      drawMode: 'self', regMode: 'before', dailyLimit: 2, taskMode: 'cards', taskMinOptional: 1, promoEnabled: true },
+      prizes: [{ name: '帆布袋', quantity: 30 }, { name: '再接再厲', quantity: 20, isLose: true }],
+      tasks: [tk('JoVE', { verifyMethod: 'self_check', pin: '' }), tk('Acland', { verifyMethod: 'self_check', pin: '' }), tk('HST', { verifyMethod: 'self_check', pin: '' })] }, sales);
   }
   // 答題挑戰示範：北醫雙和醫院 Sanford，工作人員 PIN 2468
   {

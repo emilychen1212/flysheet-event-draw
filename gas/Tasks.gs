@@ -301,7 +301,12 @@ function effectiveMinOptional_(taskMode, n, tasks) {
   return n;
 }
 
-/** 抽獎資格：所有必做都完成，而且選做完成至少 N 個 */
+/**
+ * 抽獎資格：所有必做都完成，而且選做完成至少 N 個（＝第 1 次抽獎）。
+ * 可以抽好幾次的活動：每多完成「一輪」選做（N 個，N＝0 時算 1 個）才多 1 次抽獎機會；
+ * 只有必做、沒有選做的活動只能抽 1 次。任務算整場活動（隔天不會重新給次數）。
+ *   drawsEarned＝目前賺到的抽獎次數、drawsMax＝把任務全做完最多能賺幾次、round＝一輪幾個選做
+ */
 function taskProgress_(ev, participantId) {
   var tasks = eventTasksOf_(ev.eventId);
   var done = {};
@@ -313,9 +318,14 @@ function taskProgress_(ev, participantId) {
   var n = Math.min(optional.length, effectiveMinOptional_(ev.taskMode, ev.taskMinOptional, tasks));
   var requiredLeft = Math.max(0, required.length - doneReq);
   var optionalLeft = Math.max(0, n - doneOpt);
+  var round = Math.max(n, 1);
+  var eligible = requiredLeft === 0 && optionalLeft === 0;
   return {
+    drawsEarned: eligible ? 1 + (optional.length ? Math.floor(Math.max(0, doneOpt - n) / round) : 0) : 0,
+    drawsMax: 1 + (optional.length ? Math.floor(Math.max(0, optional.length - n) / round) : 0),
+    round: round, optionalDone: doneOpt,
     completed: tasks.filter(function (t) { return done[t.eventTaskId]; }).map(function (t) { return t.eventTaskId; }),
-    eligible: requiredLeft === 0 && optionalLeft === 0,
+    eligible: eligible,
     need: requiredLeft + optionalLeft,
     requiredLeft: requiredLeft, optionalLeft: optionalLeft,
     requiredTotal: required.length, optionalNeed: n, optionalTotal: optional.length
@@ -332,13 +342,30 @@ function taskStateOut_(ev, person) {
     reg: { name: person.name, email: person.email, phone: person.phone, organization: person.organization, identity: person.identity }
   };
   if (prog.eligible) {
-    var used = countTodayDraws_(ev.eventId, person.participantId);
-    var left = Math.max(0, ev.dailyLimit - used);
-    out.limitReached = left <= 0;
-    if (left > 0) out.ticket = issueTicket_(ev.eventId, person.participantId);
-    else out.message = LIMIT_MESSAGE;
+    var q = taskDrawQuota_(ev, person.participantId, prog);
+    out.drawsUsed = q.usedAll;
+    out.maxDraws = Math.min(ev.dailyLimit, prog.drawsMax);
+    if (q.canDraw) out.ticket = issueTicket_(ev.eventId, person.participantId);
+    else if (q.moreNeed) out.moreNeed = q.moreNeed;   // 再完成幾個選做就能再抽一次
+    else { out.limitReached = true; out.message = q.message; }
   }
   return out;
+}
+
+var TASKS_ALL_DONE_MESSAGE = '抽獎機會都用完囉，謝謝您的參與！';
+
+/**
+ * 有任務的活動，現在能不能抽：今天還有次數，而且賺到的次數（整場活動）比抽過的多。
+ * 不能抽時：還有任務可以換次數 → moreNeed（再完成幾個選做）；否則 message。
+ */
+function taskDrawQuota_(ev, participantId, prog) {
+  var usedToday = countTodayDraws_(ev.eventId, participantId);
+  var usedAll = countAllDraws_(ev.eventId, participantId);
+  if (usedToday >= ev.dailyLimit) return { canDraw: false, usedAll: usedAll, message: LIMIT_MESSAGE };
+  if (prog.eligible && prog.drawsEarned > usedAll) return { canDraw: true, usedAll: usedAll };
+  if (!prog.eligible || usedAll >= prog.drawsMax) return { canDraw: false, usedAll: usedAll, message: TASKS_ALL_DONE_MESSAGE };
+  // 第 usedAll+1 次需要選做完成 N＋usedAll×一輪
+  return { canDraw: false, usedAll: usedAll, moreNeed: Math.max(1, prog.optionalNeed + usedAll * prog.round - prog.optionalDone) };
 }
 
 function apiPublicTaskState_(p) {

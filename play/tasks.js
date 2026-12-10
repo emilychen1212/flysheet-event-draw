@@ -24,8 +24,9 @@ function rulesText(p) {
   return n === 1 ? '任選 1 個任務完成，就能參加抽獎' : `任選 ${n} 個任務完成，就能參加抽獎`;
 }
 
-function progressText(p) {
-  if (p.eligible) return '🎉 已達抽獎資格！';
+function progressText(p, st) {
+  if (p.eligible && st.moreNeed) return `已抽過 ${st.drawsUsed} 次，再完成 <b>${st.moreNeed}</b> 個任務就能再抽一次！`;
+  if (p.eligible) return st.drawsUsed ? `🎉 可以抽第 ${st.drawsUsed + 1} 次了！` : '🎉 已達抽獎資格！';
   if (p.requiredLeft && p.optionalLeft) return `還差 <b>${p.requiredLeft}</b> 個必做、<b>${p.optionalLeft}</b> 個選做任務就能抽獎`;
   if (p.requiredLeft) return `還差 <b>${p.requiredLeft}</b> 個必做任務就能抽獎`;
   if (p.requiredTotal) return `必做都完成了！再完成 <b>${p.optionalLeft}</b> 個選做就能抽獎`;
@@ -87,24 +88,29 @@ export function renderTasks(stage, o) {
     const done = new Set(state.progress.completed);
     const p = state.progress;
     const total = Math.max(1, (p.requiredTotal || 0) + (p.optionalNeed || 0));
-    const pct = p.eligible ? 100 : Math.round(Math.max(0, Math.min(1, (total - p.need) / total)) * 100);
+    const again = p.eligible && state.moreNeed;   // 抽過了，要再做任務才能再抽
+    const pct = again ? Math.round(Math.max(0, (p.round - state.moreNeed) / p.round) * 100)
+      : p.eligible ? 100 : Math.round(Math.max(0, Math.min(1, (total - p.need) / total)) * 100);
+    const maxDraws = Math.min(ev.dailyLimit || 1, p.drawsMax || 1);
     const optTag = p.optionalNeed ? `選做・任選 ${p.optionalNeed} 個` : '選做（可不做）';
     const chips = [
       p.requiredTotal ? `<span class="t-chip req">必做 ${p.requiredTotal} 個</span>` : '',
-      p.optionalNeed ? `<span class="t-chip">選做任選 ${p.optionalNeed} 個${p.optionalTotal > p.optionalNeed ? `（共 ${p.optionalTotal} 個可挑）` : ''}</span>` : ''
+      p.optionalNeed ? `<span class="t-chip">選做任選 ${p.optionalNeed} 個${p.optionalTotal > p.optionalNeed ? `（共 ${p.optionalTotal} 個可挑）` : ''}</span>` : '',
+      maxDraws > 1 ? `<span class="t-chip">每人最多抽 ${maxDraws} 次</span>` : ''
     ].join('');
     stage.innerHTML = `<div class="panel t-panel">
       <div class="t-rules">
         <div class="t-rules-hd">🎯 抽獎條件</div>
         <div class="t-rules-main">${esc(rulesText(p))}</div>
         <div class="t-chips">${chips}<span class="t-chip plain">共 ${groups.length} 個產品、${tasks.length} 個任務</span></div>
-        ${p.optionalNeed && p.optionalTotal > p.optionalNeed ? `<div class="t-rules-note">選做不用全部完成，挑有興趣的 ${p.optionalNeed} 個就好！</div>` : ''}
+        ${maxDraws > 1 ? `<div class="t-rules-note">想多抽幾次？每多完成 ${p.round} 個${p.requiredTotal ? '選做' : ''}任務，就多一次抽獎機會！</div>`
+          : p.optionalNeed && p.optionalTotal > p.optionalNeed ? `<div class="t-rules-note">選做不用全部完成，挑有興趣的 ${p.optionalNeed} 個就好！</div>` : ''}
       </div>
-      <div class="t-progress ${p.eligible ? 'ok' : ''}">
-        <div class="t-ptext">${progressText(p)}</div>
+      <div class="t-progress ${p.eligible && !again ? 'ok' : ''}">
+        <div class="t-ptext">${progressText(p, state)}</div>
         <div class="t-bar"><i style="width:${pct}%"></i></div>
       </div>
-      ${p.eligible ? '<button class="p-btn t-go" id="tGo">開始抽獎！</button>' : ''}
+      ${p.eligible && state.ticket ? '<button class="p-btn t-go" id="tGo">開始抽獎！</button>' : ''}
       <div class="t-prods">${groups.map((g) => {
         const allReq = g.tasks.every((t) => t.required);
         const allOpt = g.tasks.every((t) => !t.required);

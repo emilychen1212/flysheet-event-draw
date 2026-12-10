@@ -471,6 +471,31 @@ console.log('\n[從範本庫加入活動]');
   check('不是先登記再抽的活動不能加', !call('events.addTask', { eventId: none.event.eventId, task: { dbName: 'X', title: 'x', verifyMethod: 'self_check' } }, amy.token).ok);
 }
 
+console.log('\n[多次抽獎＝多做任務]');
+{
+  const m = ok('events.save', { event: baseEvent('MULTI1', c1.clientId, { regMode: 'before', dailyLimit: 3, taskMode: 'cards', taskMinOptional: 1 }), prizes: [{ name: '筆', quantity: 20 }],
+    tasks: ['A', 'B', 'C'].map((x) => ({ dbName: 'DB' + x, title: '任務' + x, verifyMethod: 'self_check' })) }, amy.token);
+  const mt = ok('events.get', { eventId: m.event.eventId }, amy.token).event.tasks;
+  const r = ok('public.register', { eventCode: 'MULTI1', name: '多抽', email: 'multi@example.com', organization: '清大', identity: '學生', privacyConsent: true });
+  ok('public.completeTask', { eventCode: 'MULTI1', pt: r.pt, eventTaskId: mt[0].eventTaskId });
+  ok('public.completeTask', { eventCode: 'MULTI1', pt: r.pt, eventTaskId: mt[1].eventTaskId });
+  const s0 = ok('public.taskState', { eventCode: 'MULTI1', pt: r.pt });
+  check('先做 2 個：賺到 2 次、最多 3 次', s0.progress.drawsEarned === 2 && s0.progress.drawsMax === 3 && s0.maxDraws === 3 && !!s0.ticket, s0);
+  const x1 = ok('public.draw', { eventCode: 'MULTI1', ticket: s0.ticket });
+  check('抽完第 1 次：還有 1 次，直接給下一張券', !!x1.nextTicket && !x1.moreNeed, x1);
+  const x2 = ok('public.draw', { eventCode: 'MULTI1', ticket: x1.nextTicket });
+  check('抽完第 2 次：再做 1 個才能抽第 3 次', !x2.nextTicket && x2.moreNeed === 1, x2);
+  // 只有必做：只能抽 1 次（就算每人上限 2 次）
+  const q = ok('events.save', { event: baseEvent('REQONLY', c1.clientId, { regMode: 'before', dailyLimit: 2, taskMode: 'cards', taskMinOptional: 0 }), prizes: [{ name: '筆', quantity: 20 }],
+    tasks: [{ dbName: 'DBR', title: '必做', verifyMethod: 'self_check', required: true }] }, amy.token);
+  const qt = ok('events.get', { eventId: q.event.eventId }, amy.token).event.tasks;
+  const rq = ok('public.register', { eventCode: 'REQONLY', name: '必做', email: 'req@example.com', organization: '清大', identity: '學生', privacyConsent: true });
+  ok('public.completeTask', { eventCode: 'REQONLY', pt: rq.pt, eventTaskId: qt[0].eventTaskId });
+  const y1 = ok('public.draw', { eventCode: 'REQONLY', ticket: ok('public.taskState', { eventCode: 'REQONLY', pt: rq.pt }).ticket });
+  const sy = ok('public.taskState', { eventCode: 'REQONLY', pt: rq.pt });
+  check('只有必做：抽 1 次就結束', !y1.nextTicket && !y1.moreNeed && sy.limitReached && sy.maxDraws === 1, sy);
+}
+
 console.log('\n[活動回饋]');
 {
   const cf = ok('clients.save', { name: '回饋醫院', type: '醫院' }, amy.token);
@@ -497,8 +522,28 @@ console.log('\n[活動回饋]');
   const newLeads = rows('Leads').slice(leadsBefore);
   check('想更進一步＋有興趣 → 用登記資料建立潛在客戶', sub.leads === 2 && newLeads.every((l) => l.email === 'fb@example.com' && l.note === '活動回饋') && newLeads.some((l) => l.type === 'info' && l.productName === 'ClinicalKey' && l.productOwned), newLeads);
   check('同一人不能重複填', call('public.feedbackSubmit', { eventCode: 'FB1', token: d.feedbackToken, overall: 3, products: [{ name: 'UpToDate', helpful: 3, willUse: 'no' }] }).code === 'FEEDBACK_DONE');
-  const d2 = ok('public.draw', { eventCode: 'FB1', ticket: ok('public.taskState', { eventCode: 'FB1', pt: r.pt }).ticket });
-  check('同一人再抽一次：顯示已填過', ok('public.feedbackState', { eventCode: 'FB1', token: d2.feedbackToken }).submitted);
+  // 每人可抽 2 次：第 2 次要再完成一個任務
+  check('抽完第 1 次：要再做任務才能再抽（不發下一張券）', d.moreNeed === 1 && !d.nextTicket, d);
+  const ts1 = ok('public.taskState', { eventCode: 'FB1', pt: r.pt });
+  check('任務頁：已抽 1 次、再完成 1 個才能再抽、沒有抽獎券', ts1.progress.eligible && !ts1.ticket && ts1.moreNeed === 1 && ts1.drawsUsed === 1 && ts1.maxDraws === 2 && !ts1.limitReached, ts1);
+  check('沒再做任務直接抽：擋下', call('public.draw', { eventCode: 'FB1', ticket: 'x' }).ok === false);
+  ok('public.completeTask', { eventCode: 'FB1', pt: r.pt, eventTaskId: tasks[1].eventTaskId });
+  const ts2 = ok('public.taskState', { eventCode: 'FB1', pt: r.pt });
+  check('完成第 2 個任務：可以抽第 2 次', !!ts2.ticket && ts2.drawsUsed === 1, ts2);
+  const d2 = ok('public.draw', { eventCode: 'FB1', ticket: ts2.ticket });
+  check('抽完第 2 次：沒有下一次', !d2.nextTicket && !d2.moreNeed, d2);
+  const ts3 = ok('public.taskState', { eventCode: 'FB1', pt: r.pt });
+  check('抽滿了：任務頁顯示次數用完', ts3.limitReached && !ts3.ticket, ts3);
+  // 追加回饋：只問新完成、還沒評過的產品
+  const fs2 = ok('public.feedbackState', { eventCode: 'FB1', token: d2.feedbackToken });
+  check('第 2 次抽完：可以追加填寫新完成的產品', !fs2.submitted && fs2.followUp && JSON.stringify(fs2.experienced) === '["ClinicalKey"]' && fs2.products.length === 1 && fs2.products[0].name === 'ClinicalKey', fs2);
+  check('追加填寫：沒填新產品不能送出', !call('public.feedbackSubmit', { eventCode: 'FB1', token: d2.feedbackToken, products: [] }).ok);
+  const fb2 = ok('public.feedbackSubmit', { eventCode: 'FB1', token: d2.feedbackToken, products: [{ name: 'ClinicalKey', helpful: 5, willUse: 'often', intents: ['training'] }, { name: 'UpToDate', helpful: 1, willUse: 'no' }], interests: ['JoVE'], comment: '不會存' });
+  const fbRow2 = rows('Feedback').filter((x) => x.eventId === ev.event.eventId)[1];
+  check('追加填寫：不問整體感受、評過的產品／留言／有興趣不重複存', !(fbRow2.overall >= 1) && fbRow2.products.length === 1 && fbRow2.products[0].name === 'ClinicalKey' && !fbRow2.comment && !fbRow2.interests.length && fb2.leads === 1, fbRow2);
+  check('追加填完：顯示已填過', ok('public.feedbackState', { eventCode: 'FB1', token: d2.feedbackToken }).submitted);
+  const fr = ok('reports.get', { eventId: ev.event.eventId }, amy.token).feedback;
+  check('報表：份數以人計、追加另計、各產品都有', fr.responses === 1 && fr.followUps === 1 && fr.overallAvg === 5 && fr.products.length === 2, fr);
   // 沒有任務、不登記的活動：參加者自己勾產品
   ok('events.save', { event: baseEvent('FB2', cf.clientId, { regMode: 'none', promoEnabled: true }), prizes: [{ name: '筆', quantity: 20 }] }, amy.token);
   const n1 = ok('public.draw', { eventCode: 'FB2' });
@@ -506,7 +551,7 @@ console.log('\n[活動回饋]');
   check('沒有任務的活動：產品清單＝推廣產品', s2.experienced === null && s2.products.length === 3 && !s2.hasContact, s2);
   const lb = rows('Leads').length;
   ok('public.feedbackSubmit', { eventCode: 'FB2', token: n1.feedbackToken, overall: 4, products: [{ name: 'JoVE', helpful: 5, willUse: 'already', intents: ['training'] }], interests: ['UpToDate'] });
-  check('沒登記資料：回饋照存、不建潛在客戶', rows('Leads').length === lb && rows('Feedback').length === 2);
+  check('沒登記資料：回饋照存、不建潛在客戶', rows('Leads').length === lb && rows('Feedback').length === 3);
   check('不登記的活動：每次抽獎各自可填', !ok('public.feedbackState', { eventCode: 'FB2', token: ok('public.draw', { eventCode: 'FB2' }).feedbackToken }).submitted);
   ok('events.save', { event: baseEvent('FB3', cf.clientId, { regMode: 'none', promoEnabled: false }), prizes: [{ name: '筆', quantity: 5 }] }, amy.token);
   check('沒開活動回饋：不發憑證', !ok('public.draw', { eventCode: 'FB3' }).feedbackToken);
@@ -520,7 +565,7 @@ console.log('\n[活動回饋]');
   check('報表：回饋份數、滿意度、各產品', rep.responses === 1 && rep.overallAvg === 5 && rep.overall[4] === 1 && rep.products[0].avgHelpful === 4 && rep.products[0].willUse.often === 1 && rep.products[0].intents.trial === 1 && rep.interests[0].name === 'ClinicalKey' && rep.comments[0].text === '很好玩', rep);
   check('報表：填答率以登記人數計', rep.base === 1 && rep.rate === 1);
   const det = ok('reports.detail', { eventId: ev.event.eventId }, amy.token).feedback;
-  check('明細：活動回饋', det.length === 1 && det[0].name === '回饋者' && det[0].products[0].helpful === 4);
+  check('明細：活動回饋（含追加填寫）', det.length === 2 && !(det[1].overall >= 1) && det[0].name === '回饋者' && det[0].products[0].helpful === 4);
 }
 
 console.log('\n[產品改名與身分]');

@@ -107,6 +107,18 @@ function countTodayDraws_(eventId, participantId) {
   return n;
 }
 
+/** 整場活動抽過幾次（有任務的活動用來算還能不能再抽） */
+function allDrawsKey_(eventId, participantId) {
+  return 'da_' + eventId + '_' + participantId;
+}
+function countAllDraws_(eventId, participantId) {
+  var hit = cache_().get(allDrawsKey_(eventId, participantId));
+  if (hit !== null && hit !== undefined && hit !== '') return Number(hit) || 0;
+  var n = where_('Draws', function (d) { return d.eventId === eventId && d.participantId === participantId; }).length;
+  cache_().put(allDrawsKey_(eventId, participantId), String(n), 6 * 60 * 60);
+  return n;
+}
+
 function issueTicket_(eventId, participantId) {
   var t = token_();
   cachePutJson_('tk_' + t, { eventId: eventId, participantId: participantId }, CONFIG.TICKET_SECONDS);
@@ -214,8 +226,10 @@ function apiPublicDraw_(p) {
       var tk = p.ticket ? cacheGetJson_(ticketKey) : null;
       if (!tk || tk.eventId !== ev.eventId) throw appError_('請先完成登記再抽獎', 'NEED_REGISTER');
       participantId = tk.participantId;
-      if (hasTasks_(ev) && !taskProgress_(ev, participantId).eligible) {
-        throw appError_('還沒完成體驗任務，完成後才能抽獎', 'NEED_TASKS');
+      var prog = hasTasks_(ev) ? taskProgress_(ev, participantId) : null;
+      if (prog) {
+        if (!prog.eligible) throw appError_('還沒完成體驗任務，完成後才能抽獎', 'NEED_TASKS');
+        if (countAllDraws_(ev.eventId, participantId) >= prog.drawsEarned) throw appError_('再完成任務，就能再抽一次', 'NEED_TASKS');
       }
       used = countTodayDraws_(ev.eventId, participantId);
       if (used >= ev.dailyLimit) {
@@ -233,13 +247,21 @@ function apiPublicDraw_(p) {
       isTest: ev.isTestMode
     });
     cacheRemove_('pub_' + ev.eventCode);
-    if (participantId) cache_().put(dailyKey_(ev.eventId, participantId), String(used + 1), 6 * 60 * 60);
+    if (participantId) {
+      cache_().put(dailyKey_(ev.eventId, participantId), String(used + 1), 6 * 60 * 60);
+      cache_().remove(allDrawsKey_(ev.eventId, participantId));
+    }
 
     var res = { drawId: draw.drawId, prize: publicPrize_(prize), limitReached: false, isTest: ev.isTestMode };
     if (ticketKey) {
       cacheRemove_(ticketKey);
       res.remainingToday = ev.dailyLimit - used - 1;
-      if (res.remainingToday > 0) res.nextTicket = issueTicket_(ev.eventId, participantId);
+      if (prog) {
+        // 有任務：下一次要再完成任務才能抽；還有任務可以換次數時，前台引導回任務頁
+        var q = taskDrawQuota_(ev, participantId, prog);
+        if (q.canDraw) res.nextTicket = issueTicket_(ev.eventId, participantId);
+        else if (q.moreNeed) res.moreNeed = q.moreNeed;
+      } else if (res.remainingToday > 0) res.nextTicket = issueTicket_(ev.eventId, participantId);
     }
     if (ev.regMode === 'after' && !prize.isLose) {
       var claim = token_();
